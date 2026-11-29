@@ -1,6 +1,6 @@
 # Package map (target)
 
-Six packages by runtime role. joseph-core is the transitional source of extraction.
+Ten packages by runtime role. joseph-core is the transitional source of extraction; once dismantled it is archived together with its frozen research.
 
 | Package | Visibility | Role | Delegates to |
 |---|---|---|---|
@@ -12,6 +12,8 @@ Six packages by runtime role. joseph-core is the transitional source of extracti
 | joseph-live | public | live runtime on mini's live-engine | vn.py EventEngine, gateways, report normalization (never the order owner) |
 | joseph-native | private | tick simulator kernel | implements mini's public simulator contract |
 | joseph-alpha-native | private | accelerated alpha backend | implements alpha's public backend protocol |
+| joseph-sandbox-dx | private | private factors and strategies; adopts mini module by module | the public packages; never a dependency of one |
+| joseph-pro | private | observability and monolith-era tooling: trace consumers, analytics, dashboard (first); app shell, governance, orchestration, research tooling (later) | joseph-api; consumes traces and artifacts; never imported by a public package |
 
 Conventions:
 
@@ -24,6 +26,8 @@ Conventions:
 
 - `-native` = private repository implementing a public host contract, admitted only after passing
   the host's public equivalence vectors (exact for discrete outputs, declared tolerance for floats).
+- Tracing emission lives in joseph-mini; joseph-pro consumes traces (analytics, dashboard). A public
+  package never imports a private package: joseph-pro, joseph-sandbox-dx, the -native backends, dal-tsl.
 - pilot and mini share no code; the only shared substrate is a pinned revision. Promotion is
   re-implementation through a migration skill, never an equivalence claim.
 - Public claims stand on public layers only; results produced with a private backend are private.
