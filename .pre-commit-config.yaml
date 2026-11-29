@@ -1,0 +1,21 @@
+# Install: pre-commit install && pre-commit install --hook-type pre-push
+# Run manually: pre-commit run --all-files
+repos:
+  - repo: local
+    hooks:
+      - id: public-layer
+        name: public-layer (allowlist, 200-line cap, publishable keyword markers)
+        entry: python3 tools/check_public_layer.py
+        language: system
+        pass_filenames: false
+        stages: [pre-commit]
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: detect-private-key
+        stages: [pre-commit]
+      - id: check-yaml
+        stages: [pre-commit]
+      - id: check-added-large-files
+        stages: [pre-push]
+default_stages: [pre-commit, pre-push]
