@@ -55,6 +55,15 @@ dates. If the entire window precedes the calendar start, `calendar_unverified` c
 window; no completeness is promised and neither footer nor date-column checks are performed.
 A receipt window records the request, not a completeness guarantee.
 
+## Publication
+
+- A staging-only provider writes only into the `out_dir` the host supplies and returns a
+  `RevisionRecord`; it never chooses the final path, writes a receipt or keeps a publish index.
+- The host recomputes every file digest, writes the receipt, re-verifies, and places the revision
+  atomically without replacing an existing one; a pre-existing target is admitted only when its
+  complete record and files verify, otherwise the publish fails.
+- Providers that publish themselves (`cne storage export`) keep their existing path unchanged.
+
 ## Replay
 
 - `never_replay_dispatched`: a dispatched, in-flight or unknown-completion request is never
