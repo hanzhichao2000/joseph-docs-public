@@ -34,6 +34,14 @@ git submodule add https://github.com/hanzhichao2000/joseph-docs-public.git docs
 commit in its header. Contract changes land here first; consumers bump the submodule pointer in
 the same code PR.
 
+## Local hooks
+
+```bash
+python3 -m pip install pre-commit && pre-commit install && pre-commit install --hook-type pre-push
+```
+
+Private-term scanning runs in the private hub on the PR head.
+
 ## Enforcement
 
 Run `python3 tools/check_public_layer.py` from the repository checkout. CI runs the same check.
