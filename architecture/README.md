@@ -8,7 +8,7 @@ rules in `../rules/`, and this index. Full-length architecture documents, vendor
 programs and the control plane live in `joseph-docs-private`, which pins this repository as a
 submodule. Do not copy long documents here; write the contract down in a few lines instead.
 
-Two executable rules, enforced by CI (`../tools/check_public_layer.py`):
+Two executable rules, enforced on push by the pre-push hook (`joseph-dev check-public-layer .`):
 
 - every public markdown file is listed in `../public-layer.allow`;
 - no public markdown file exceeds 200 lines.
