@@ -50,8 +50,7 @@ source, and redaction mechanics without import-time registration or diagnostics.
 - Resolution is file by default. A required field that no allowed source provides fails closed
   naming the field, with no silent fallback and no read of any undeclared source.
 - The shared file location and permission checks are those of the Environment and configuration
-  section. A legacy location is read only when the XDG file is absent, and its use is reported with
-  its own source kind.
+  section. No other location is read.
 - A resolved credential set is immutable, and its values never appear in repr, logs, exceptions,
   manifests, or receipts. Receipts carry only `auth_source`: the source kind, the file path when a
   file was read, and the field names present.
