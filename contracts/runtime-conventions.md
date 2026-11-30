@@ -37,6 +37,25 @@ source, and redaction mechanics without import-time registration or diagnostics.
   errors. Configuration included in a manifest must be serializable through the redacted view.
   New hosts do not require Hydra, OmegaConf, or Jinja2.
 
+## Credentials
+
+- A provider declares the credential fields it needs by name; the shared credential layer derives
+  `JOSEPH_<PROVIDER>_<FIELD>` for each declared field and knows no provider, vendor, or field name
+  of its own. Declared prefixes are reserved in the shared registry, and credential declarations
+  take part in the same conflict detection as other declarations.
+- Source order per field is explicit input, then the shared file, then the environment. The
+  environment is a source only when the declaration opts in, and an environment value overrides the
+  shared-file value only when the declaration opts in as well. This is an exception to the ordinary
+  rule that declared environment values override file values.
+- Resolution is file by default. A required field that no allowed source provides fails closed
+  naming the field, with no silent fallback and no read of any undeclared source.
+- The shared file location and permission checks are those of the Environment and configuration
+  section. A legacy location is read only when the XDG file is absent, and its use is reported with
+  its own source kind.
+- A resolved credential set is immutable, and its values never appear in repr, logs, exceptions,
+  manifests, or receipts. Receipts carry only `auth_source`: the source kind, the file path when a
+  file was read, and the field names present.
+
 ## Output and presentation
 
 - A successful declared JSON-mode command writes exactly one complete JSON document to stdout,
