@@ -44,7 +44,7 @@ Private-term scanning runs in the private hub on the PR head.
 
 ## Enforcement
 
-Run `python3 tools/check_public_layer.py` from the repository checkout. CI runs the same check.
+Run `joseph-dev check-public-layer .` from the repository checkout; the pre-push hook runs it when the tool is installed.
 Add each new public document and its entry in `public-layer.allow` in the same PR. Public Markdown,
 including the root README, is limited to 200 lines.
 
@@ -59,5 +59,4 @@ Git index and content from the working tree. A run with local changes cannot
 verify the staged snapshot.
 
 The scanner can run against another public checkout with
-`python3 tools/check_keywords.py keywords/public-boundary.txt <checkout>`. Downstream mirrors of
-the scanner and list are maintained as copies of these public sources.
+`joseph-dev check-keywords keywords/public-boundary.txt <checkout>`. The scanner is provided by the installed `joseph-dev` tool.
