@@ -18,6 +18,10 @@ strict-local mode. joseph-dal implements the host side; `dal-cnequity` is the fi
 | `transports` | `tuple["live", "file"]` | what it needs at run time |
 | `export(capability, window, out_dir)` | `RevisionRecord` | materializes files or references existing files under `out_dir` as documented below |
 | `locate(record, root)` | `Path` | resolves a record under a revision root |
+| `auth` (optional) | credential declaration | fields the provider needs; see Credentials in runtime conventions |
+
+The host resolves a declared credential set after admission and before construction; a provider
+without the member is constructed as before.
 
 ## Export
 
