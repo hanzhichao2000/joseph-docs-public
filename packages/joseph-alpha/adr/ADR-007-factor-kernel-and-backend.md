@@ -1,6 +1,6 @@
 # ADR-007: Factor kernel and backend boundary
 
-Status: proposed  ·  Date: 2026-11-30  ·  Deciders: project owner
+Status: accepted  ·  Date: 2026-11-30  ·  Deciders: project owner
 Scope: joseph-alpha  ·  Visibility: public
 
 The contract text requires owner approval before publication.
