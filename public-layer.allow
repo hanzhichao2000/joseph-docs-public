@@ -9,8 +9,11 @@ contracts/data-source-disposition.md
 rules/shared-public.md
 packages/joseph-alpha/README.md
 packages/joseph-alpha/adr/README.md
+packages/joseph-alpha/adr/ADR-007-factor-kernel-and-backend.md
 packages/joseph-alpha/architecture/README.md
 packages/joseph-alpha/contracts/README.md
+packages/joseph-alpha/contracts/factor-kernel-protocol.md
+packages/joseph-alpha/contracts/alpha-backend-protocol.md
 packages/joseph-api/README.md
 packages/joseph-api/adr/README.md
 packages/joseph-api/architecture/README.md
