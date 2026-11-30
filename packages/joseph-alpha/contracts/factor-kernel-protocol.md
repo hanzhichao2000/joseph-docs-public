@@ -11,8 +11,11 @@ identity. A content-derived fingerprint identifies the complete capability. Para
 on the kernel instance, sorted by name, and are scalar text, integer, finite float or boolean values.
 
 `ColumnSpec` declares a name, canonical Arrow type string and nullability. `FactorOutputSpec`
-declares a name, type, nullability and default (NaN or a constant). Output types are fixed-width
-numeric types; variable-width strings, lists and dictionaries are rejected. A kernel exposes its
+declares a name, type, nullability and default (NaN or a constant). Output types are fixed-width numeric types; variable-width strings, lists and dictionaries are
+rejected. Source column types in this version are limited to string, `timestamp[us]` and
+fixed-width numeric types; composite types (list, struct, map) are rejected at construction.
+Output names are unique and `end` is reserved for the coordinate column; a duplicate or
+reserved output name is rejected at construction. A kernel exposes its
 capability and `compute` over an Arrow table, returning an Arrow table of declared factor columns.
 
 ## Context and time

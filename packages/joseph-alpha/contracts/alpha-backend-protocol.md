@@ -28,6 +28,8 @@ Validation raises `AlphaError` carrying a stable matchable code. Codes and appli
 - `output_schema_mismatch:<factor_id>`, `output_row_count_mismatch:<factor_id>`,
   `output_type_mismatch:<name>` and `output_nullability_mismatch:<name>` for output validation.
 - `source_order_violation:end` when enabled order validation finds duplicate or decreasing ends.
+- `output_name_invalid:<name>` when a capability declares a duplicate output name or the reserved
+  coordinate name `end`; raised at construction.
 
 `ReferenceExecutor(strict_order=False)` is the reference backend. Order checking is opt-in and
 precedes kernel invocation; with checking off, strictly increasing `end` remains the host's
@@ -49,4 +51,6 @@ does not rely on a backend order setting or add an interface to `Backend`.
 
 The `exact` tier compares values and NaN positions exactly, distinguishing null from NaN;
 `abs:<tol>` compares using the stated absolute tolerance. The runner reports results and raises
-`VectorMismatch` for vector failures. Private vectors need not enter the public package.
+`VectorMismatch` for vector failures. A missing vectors directory fails with `vectors_dir_missing:<path>` and a directory without vectors
+fails with `vectors_dir_empty:<path>`; zero vectors never admit a backend. The public vectors ship
+inside the package, so an installed wheel runs them with `vectors_dir=None`. Private vectors need not enter the public package.
