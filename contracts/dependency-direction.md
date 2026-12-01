@@ -7,6 +7,6 @@
   no strategy-specific implementation. The DAL host's guard forbids any provider literal in batch,
   preflight and manifest modules.
 - Moving a package out while core still imports it in reverse does not count as a split.
-- A public package imports no private package: not joseph-pro, joseph-sandbox-dx, the -native backends
-  or dal-tsl. Observability emission (tracing) is part of joseph-mini; its consumers (analytics,
-  dashboard) live in joseph-pro and read traces and artifacts only.
+- A public package imports no private package: not the private observability package, the private sandbox, the -native backends
+  or the private vendor provider. Observability emission (tracing) is part of joseph-mini; its consumers (analytics,
+  dashboard) live in the private observability package and read traces and artifacts only.

@@ -1,14 +1,14 @@
 # joseph-docs-public
 
 > Status (2026-11-27): this repository is **public**. Its public-layer rules (allowlist, 200-line cap,
-> keyword scan) keep growth explicit; private material lives in joseph-docs-private.
+> keyword scan) keep growth explicit; private material lives in the private docs repository.
 
 Public architecture authority, cross-repository contracts and shared agent rules for the
 joseph-* package family.
 
 - Public packages mount this repository as a submodule at `docs/` and generate a thin
   `AGENTS.md` from `rules/`. There is no prose documentation inside code repositories.
-- `joseph-docs-private` pins this repository as a submodule at `public/` and holds only the
+- The private docs repository pins this repository as a submodule at `public/` and holds only the
   internal delta (vendor, research and control-plane material). Public claims stand on public
   layers only.
 
@@ -44,7 +44,7 @@ Private-term scanning runs in the private hub on the PR head.
 
 ## Enforcement
 
-Run `joseph-dev check-public-layer .` from the repository checkout; the pre-push hook runs it when the tool is installed.
+Run the private dev CLI public-layer check from the repository checkout; the pre-push hook runs it when the tool is installed.
 Add each new public document and its entry in `public-layer.allow` in the same PR. Public Markdown,
 including the root README, is limited to 200 lines.
 
@@ -58,5 +58,4 @@ Run the checker from a clean checkout to reproduce CI. It reads paths from the
 Git index and content from the working tree. A run with local changes cannot
 verify the staged snapshot.
 
-The scanner can run against another public checkout with
-`joseph-dev check-keywords keywords/public-boundary.txt <checkout>`. The scanner is provided by the installed `joseph-dev` tool.
+The installed private dev CLI can run the keyword check against another public checkout using `keywords/public-boundary.txt`.
