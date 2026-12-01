@@ -6,7 +6,7 @@ strict-local mode. joseph-dal implements the host side; `dal-cnequity` is the fi
 ## Discovery
 
 - Entry-point group: `joseph_dal.providers`. The entry-point name is the provider id
-  (`cnequity`, `akshare`, `vnpy`, `tsl`); the object implements `DataProvider`.
+  (for example, `cnequity`, `akshare`, `vnpy`); the object implements `DataProvider`.
 - The host never imports a provider module by name and contains no provider literal (guard test).
 
 ## `DataProvider` (protocol)
@@ -72,16 +72,69 @@ A receipt window records the request, not a completeness guarantee.
 
 - `never_replay_dispatched`: a dispatched, in-flight or unknown-completion request is never
   replayed. A fresh request recomputed from coverage after an interruption is a new request. An
-  undispatched rejection may adopt one successor. (TSL.)
+  undispatched rejection may adopt one successor.
 - `idempotent_refetch`: an idempotent re-fetch is a new request. (cnequity, akshare.)
 - The host planner's `on_gap` is `dispatch` or `reject`; `dispatch` is only allowed when the
   provider's policy permits a fresh request; otherwise the gap is reported, never filled silently.
+
+## Proposed preflight and incremental read contract
+
+The following is a **proposed breaking change**, not a claim of current implementation or
+acceptance. `preflight(demand, SourceSpec)` replaces the prior signature without compatibility.
+Success requires complete demanded coverage under applicable source and gap policies and returns
+scoped revisions, a journal and a manifest. Once evidence has been initialized, failure preserves
+the original error and attempts to attach the available journal and manifest; evidence construction
+or persistence must not mask that error. Input validation or initialization can fail before evidence
+exists, so not every failure has a journal or manifest. Explicit revision or manifest replay requires
+no caller-supplied trusted pin or trust callback.
+
+The manifest records the ordered revisions, their applicable scopes, revision IDs, content hashes
+and corresponding file hashes, so validated replay reconstructs the same sequence and scopes.
+Opt-in automatic cache discovery uses the provider's closed-week boundary and compatibility
+callback to select demanded cells. The provider is responsible for a reliable boundary and for
+checking value-affecting semantics such as fields, adjustment, point-in-time/as-of and trading
+calendar; the host checks source, schema and capability. Dates and symbols are coverage coordinates,
+not exact-match requirements. The closed-week restriction does not apply to explicit replay or
+normal acquisition. The new preflight does not check `replay_policy` before gap acquisition;
+strict-local gaps fail without constructing or dispatching a live transport.
+
+`open_stream(revisions, capability)` reads only the supplied revisions in input order and emits only
+records whose provider-decoded cells are within their carried scopes. The provider is responsible for
+correctly deriving those cells; the reader cannot independently verify their meaning. The reader
+checks scoped revision types, capability and file integrity, but does not itself guarantee semantic
+compatibility. Preflight admission checks applicable compatibility; the provider decoder is responsible
+for interpreting revision content. Unsupported capabilities fail explicitly. Emitted event
+times must be timezone-aware UTC and nondecreasing within and across revisions; equal times are
+allowed, invalid times or decreases fail explicitly. The reader does not sort, merge, compare or
+deduplicate records, or select a newer revision. `peek()` returns the next event time without advancing, or
+`None` at exhaustion; `next()` advances once or raises `StopIteration` at exhaustion. Under any
+read policy, a later failure does not roll back events already delivered. An early close is not
+complete consumption.
+
+Before delivery, each file is safely opened and verified in chunks against its corresponding hash
+from an internal manifest or receipt; missing, inconsistent or mismatched metadata or content
+fails explicitly. The reader supports incremental decoding, but providers may buffer or materialize
+data, and coverage extraction is provider-defined; bounded incremental operation is not guaranteed.
+Internal hashes check integrity against that evidence but do not authenticate origin or restore the former independent-pin trust
+guarantee. The caller must prevent concurrent in-place mutation during verification and reading;
+verification is not a snapshot or protection against a hostile concurrent writer. Chunking does
+not guarantee reduced disk I/O or a strict total-memory bound.
 
 ## Strict-local
 
 `read_policy = strict_local` refuses any provider whose `transports` include `"live"` at
 construction time (`LiveTransportRefused`). Only receipt-listed files are read; a missing file
-fails by name; no partial read.
+fails by name; no partial read. The historical whole-revision check rejects a revision if any
+receipt-listed file is missing; this statement does not guarantee transactional event delivery.
+
+The proposed preflight accepts an already constructed provider and does not perform host provider
+admission. Under strict-local it rejects incomplete demanded coverage and makes no host-side live
+construction or dispatch calls. This does not guarantee that provider callbacks, such as coverage
+extraction, avoid network access; their nested activity is not monitored. Host discovery and
+admission retain the transport restrictions above.
+
+The proposed incremental reader can still deliver events before a later decoding, ordering or file
+verification failure, including under strict-local.
 
 ## Record
 
