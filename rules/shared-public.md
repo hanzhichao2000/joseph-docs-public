@@ -3,7 +3,7 @@
 These rules apply to every public joseph-* package. A package's `AGENTS.md` is generated from
 this file plus its own `repos/<package>/local.md`. Owner authorization, vendor/provider
 operations, research governance and the roadmap control plane live in
-`joseph-docs-private/rules/shared-private.md`.
+`rules/shared-private.md` in the private docs repository.
 
 ## Critical invariants (generic form)
 
@@ -62,4 +62,4 @@ operations, research governance and the roadmap control plane live in
   research manifests, vendor details, control-plane or roadmap internals, evidence, credentials
   or host paths.
 - Every public PR is approved by a private-project lead; each public repository enforces a file
-  allowlist, a size cap and a keyword scan in CI. The full policy lives in joseph-docs-private.
+  allowlist, a size cap and a keyword scan in CI. The full policy lives in the private docs repository.

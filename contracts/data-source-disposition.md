@@ -6,7 +6,7 @@ digests). Engines read revisions, never live sources, for replay.
 
 | Source | Datasets | Status | Gap |
 |---|---|---|---|
-| TSL | 5-minute bars, per-day metadata, settlement, margin, fees | governed today; private dal-tsl plugin | vendor-bound; cold path unreliable |
+| TSL | 5-minute bars, per-day metadata, settlement, margin, fees | governed today; the private vendor provider | vendor-bound; cold path unreliable |
 | cnequity | A-share daily, constituents, industry, calendar; CFE futures_bars, futures_contracts | candidate governed after qualification | no futures minute history; no margin |
 | akshare / Sina | CFFEX 5-minute by contract, fees table, contract info, daily | diagnostic until qualified | expired-contract availability to verify; no margin |
 | vn.py / CTP | ticks, realtime, query_history | gateway; history depth account-gated | broker account required |

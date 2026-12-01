@@ -5,11 +5,11 @@ only; a private layer may extend but never complete public evidence.
 
 The public layer is deliberately thin: short canonical contracts in `../contracts/`, the shared
 rules in `../rules/`, and this index. Full-length architecture documents, vendor material, research
-programs and the control plane live in `joseph-docs-private`, which pins this repository as a
+programs and the control plane live in the private docs repository, which pins this repository as a
 submodule. Do not copy long documents here; write the contract down in a few lines instead.
 
-Two executable rules, enforced locally by the pre-push hook (`joseph-dev check-public-layer .`)
-when joseph-dev is installed; otherwise the hook warns and skips. CI does not run the public-layer or line-cap check:
+Two executable rules, enforced locally by the pre-push hook (the private dev CLI public-layer check)
+when the private dev CLI is installed; otherwise the hook warns and skips. CI does not run the public-layer or line-cap check:
 
 - every public markdown file is listed in `../public-layer.allow`;
 - no public markdown file exceeds 200 lines.

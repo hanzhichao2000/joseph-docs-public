@@ -23,7 +23,7 @@ optional and off by default. The backend validates declarations and returns `end
 columns. Identity and public equivalence vectors permit alternative implementations to be checked
 against the same contract.
 
-The alpha-native surface is deferred: incremental primitives, cross-call state carry, checkpoints,
+The private accelerated backend surface is deferred: incremental primitives, cross-call state carry, checkpoints,
 and the numerical equivalence rules for carry versus recomputation are not specified here. A later
 change owns that additive surface and its equivalence proof.
 
