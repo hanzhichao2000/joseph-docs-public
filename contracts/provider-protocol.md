@@ -100,8 +100,10 @@ strict-local gaps fail without constructing or dispatching a live transport.
 
 `open_stream(revisions, capability)` reads only the supplied revisions in input order and emits only
 records whose provider-decoded cells are within their carried scopes. The provider is responsible for
-correctly deriving those cells; the reader cannot independently verify their meaning. Unsupported
-capabilities and incompatible revisions fail explicitly rather than substitute data. Emitted event
+correctly deriving those cells; the reader cannot independently verify their meaning. The reader
+checks scoped revision types, capability and file integrity, but does not itself guarantee semantic
+compatibility. Preflight admission checks applicable compatibility; the provider decoder is responsible
+for interpreting revision content. Unsupported capabilities fail explicitly. Emitted event
 times must be timezone-aware UTC and nondecreasing within and across revisions; equal times are
 allowed, invalid times or decreases fail explicitly. The reader does not sort, merge, compare or
 deduplicate records, or select a newer revision. `peek()` returns the next event time without advancing, or
