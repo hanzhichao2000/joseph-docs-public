@@ -32,10 +32,14 @@ coarser labels and require an explicit verified mapping.
 | `Fee` | `symbol`, `trade_date`, `fee_open`, `fee_close`, `fee_close_today`, `fee_unit` | PIT-dated |
 
 `adj_close` is a source-provided adjusted close and is never synthesized from `close`; adjustment
-semantics, including dividend treatment, are documented by each provider. `extra` is a JSON object,
-defaulting to `{}`. For a generic derivatives `Bar`, exchange settlement fields may appear as
+semantics, including dividend treatment, are documented by each provider. DAL may represent missing
+numeric values as NaN in memory; strict JSON serialization must not emit a `NaN` literal.
+
+`extra` is a JSON object, defaulting to `{}`, containing selected extension fields rather than a
+provider's raw response. For a generic derivatives `Bar`, exchange settlement fields may appear as
 `extra.settle` and `extra.pre_settle`; omit unavailable keys and never substitute `close`. A valid
-zero is distinct from a missing numeric. `OptionBar` retains its top-level settlement fields.
+zero is distinct from a missing numeric. `OptionBar` retains its top-level settlement fields; do
+not duplicate them in `extra`. Implied volatility (IV) and Greeks are not required for basic bars.
 
 ## Option rows (`joseph_api.market`)
 
