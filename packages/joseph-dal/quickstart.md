@@ -31,7 +31,7 @@ Install DAL from its public GitHub repository. The pinned commit below is the on
 verified against; it bundles the synthetic sample used here:
 
 ```bash
-python -m pip install "joseph-dal @ git+https://github.com/hanzhichao2000/joseph-dal.git@<DAL_COMMIT>"
+python -m pip install "joseph-dal @ git+https://github.com/hanzhichao2000/joseph-dal.git@7fd313812a57ef44e74b1bb355b1c00761d2cea1"
 ```
 
 Installation needs network access to GitHub. No credentials, tokens, or market-data provider
