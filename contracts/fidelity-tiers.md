@@ -2,7 +2,7 @@
 
 | Tier | Engine | Guarantees | Claim label |
 |---|---|---|---|
-| pilot | vectorbt on a pinned revision | none from the platform profile; experiment accounting only | hypothesis_only |
+| pilot | open-source experiment engine on a pinned revision | none from the platform profile; experiment accounting only | hypothesis_only |
 | day | joseph-mini day-engine | full platform profile at bar fidelity | claim-grade with a qualified source |
 | tick | the private tick kernel via mini's contract | simulator invariants (shared liquidity budget, determinism) | claim-grade; private evidence only |
 | live | mini live-engine + vn.py gateway | account, HALT, single execution authority | live evidence |
