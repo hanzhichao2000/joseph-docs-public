@@ -19,6 +19,7 @@ packages/joseph-api/adr/README.md
 packages/joseph-api/architecture/README.md
 packages/joseph-api/contracts/README.md
 packages/joseph-dal/README.md
+packages/joseph-dal/quickstart.md
 packages/joseph-dal/adr/README.md
 packages/joseph-dal/architecture/README.md
 packages/joseph-dal/contracts/README.md
