@@ -2,6 +2,8 @@
 
 Short, field-level, at most 200 lines each.
 
+- [Batch result format v1](batch-results.md)
+
 ## Snapshot simulator
 
 A DAY order's remaining quantity continues matching against the current order book at each valid
