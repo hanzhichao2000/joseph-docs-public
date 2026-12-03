@@ -18,15 +18,24 @@ Symbol utilities normalize case and product extraction (`symbol_utils`). `DataFi
 (`field_alias`) are the canonical column names; the pandas normalization that produces them lives in
 joseph-dal, not here.
 
+`NYSE_ARCA` identifies the NYSE Arca listing venue separately from `NYSE`; provider codes may use
+coarser labels and require an explicit verified mapping.
+
 ## Market and account DTOs (`joseph_api.market`)
 
 | Type | Fields | Units / semantics |
 |---|---|---|
-| `Bar` | `symbol`, `exchange`, `start`, `end`, `open`, `high`, `low`, `close`, `volume`, `open_interest` (nan when absent), `freq` | prices in quote currency; `freq` like `5min`, `1d` |
+| `Bar` | `symbol`, `exchange`, `start`, `end`, `open`, `high`, `low`, `close`, `adj_close`, `volume`, `open_interest`, `freq`, `extra` | prices in quote currency; `close` is unadjusted; absent `adj_close`, volume and open interest are NaN; `freq` like `5min`, `1d` |
 | `Tick` | `symbol`, `exchange`, `ts`, `last`, `bid`, `ask`, `bid_volume`, `ask_volume`, `volume`, `open_interest` | nan when a side is absent |
 | `Settlement` | `symbol`, `trade_date`, `settlement_price`, `prev_settlement` | exchange settlement |
 | `Margin` | `symbol`, `trade_date`, `margin_rate` (long/short), `margin_per_lot` | PIT-dated; provenance declared by the source |
 | `Fee` | `symbol`, `trade_date`, `fee_open`, `fee_close`, `fee_close_today`, `fee_unit` | PIT-dated |
+
+`adj_close` is a source-provided adjusted close and is never synthesized from `close`; adjustment
+semantics, including dividend treatment, are documented by each provider. `extra` is a JSON object,
+defaulting to `{}`. For a generic derivatives `Bar`, exchange settlement fields may appear as
+`extra.settle` and `extra.pre_settle`; omit unavailable keys and never substitute `close`. A valid
+zero is distinct from a missing numeric. `OptionBar` retains its top-level settlement fields.
 
 ## Option rows (`joseph_api.market`)
 
