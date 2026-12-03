@@ -8,6 +8,11 @@ rules in `../rules/`, and this index. Full-length architecture documents, vendor
 programs and the control plane live in the private docs repository, which pins this repository as a
 submodule. Do not copy long documents here; write the contract down in a few lines instead.
 
+## Principles
+
+- [Environment fidelity](environment-fidelity.md): why the family is organized around the trading
+  environment — the three owned definitions, the environment tiers and cross-tier consistency.
+
 Two executable rules, enforced locally by the pre-push hook (the private dev CLI public-layer check)
 when the private dev CLI is installed; otherwise the hook warns and skips. CI does not run the public-layer or line-cap check:
 

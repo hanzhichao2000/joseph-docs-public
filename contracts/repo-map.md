@@ -8,7 +8,7 @@ Ten packages by runtime role. The frozen monolith is the transitional source of 
 | joseph-dal (host + plugins) | public | data boundary, capabilities, preflight, revisions | cnequity, akshare, vn.py (sources); the private vendor provider |
 | joseph-alpha (host + alpha-lite) | public | factor/model/strategy definitions, batch and incremental backends | the private accelerated backend |
 | joseph-mini | public | generic trading core: runtime, portfolio, account, OMS, hard-risk, day-engine, simulator contract; no strategy-specific code | none; single JO execution authority |
-| joseph-pilot | public | experiment layer on open-source packages only (vectorbt, notebooks); example and textbook strategy replications with a cited `SOURCE.md`; never a proprietary strategy | vectorbt; unrelated to the trading core |
+| joseph-pilot | public | experiment layer on open-source packages only (pluggable engines, notebooks); example and textbook strategy replications with a cited `SOURCE.md`; never a proprietary strategy | open-source engines; unrelated to the trading core |
 | joseph-live | public | live runtime on mini's live-engine | vn.py EventEngine, gateways, report normalization (never the order owner) |
 | the private tick kernel | private | tick simulator kernel | implements mini's public simulator contract |
 | the private accelerated backend | private | accelerated alpha backend | implements alpha's public backend protocol |
