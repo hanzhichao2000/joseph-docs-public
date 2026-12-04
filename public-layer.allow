@@ -4,6 +4,7 @@ architecture/environment-fidelity.md
 contracts/dependency-direction.md
 contracts/repo-map.md
 contracts/fidelity-tiers.md
+contracts/regular-strategy-workspace.md
 contracts/evidence-and-claims.md
 contracts/provider-replay-policy.md
 contracts/data-source-disposition.md
