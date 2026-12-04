@@ -36,9 +36,10 @@ output is byte-identical across repeated calls and process boundaries.
 ## Recommended input
 
 `BAR_SCHEMA` mirrors the market `Bar` fields in this order: `symbol`, `exchange`, `start`, `end`,
-`open`, `high`, `low`, `close`, `volume`, `open_interest`, `freq`. Exchange uses its enum's string
-value, timestamps use naive `timestamp[us]` with timezone convention owned by the host, and missing
-numeric values are NaN rather than null. The schema is recommended, not required wholesale: a
+`open`, `high`, `low`, `close`, `adj_close`, `volume`, `open_interest`, `freq`, `extra`. Exchange
+uses its enum's string value, timestamps use naive `timestamp[us]` with timezone convention owned by
+the host, missing numeric values are NaN rather than null, and `extra` is a string-to-string map in
+which a producer flattens any nested values. The schema is recommended, not required wholesale: a
 kernel declares only the columns it needs, `end` remains mandatory, and extra input columns are
 allowed and ignored unless declared. See [backend protocol](alpha-backend-protocol.md) for validation.
 
