@@ -49,10 +49,11 @@ requirements do not adopt or require the separately proposed preflight API in th
 
 Factors used for strategy decisions are implemented and executed through the Joseph Alpha factor
 framework and its [factor kernel protocol](../packages/joseph-alpha/contracts/factor-kernel-protocol.md).
-Strategy decisions are implemented through the applicable Joseph strategy framework and loaded by
-batch. A thin integration adapter may bridge interfaces but must not implement a second strategy or
-factor. Date handling, unit conversion, result aggregation and plotting are not themselves required
-to be factors. The strategy emits economic intent; target and execution authority remain with the
+Strategy decisions are implemented through the applicable Joseph strategy framework, described by
+its [strategy protocol](../packages/joseph-alpha/contracts/strategy-protocol.md), and loaded by batch.
+A thin integration adapter may bridge interfaces but must not implement a second strategy or factor.
+Date handling, unit conversion, result aggregation and plotting are not themselves required to be
+factors. The strategy emits economic intent; target and execution authority remain with the
 appropriate framework components.
 
 ## Trace and run results

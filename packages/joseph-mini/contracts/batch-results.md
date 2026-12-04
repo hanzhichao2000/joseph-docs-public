@@ -1,22 +1,57 @@
-# Batch result format v1
+# Batch invocation and result format
 
-Read a result with `joseph_mini.batch_results.read_results(Path("output"))`.
-The reader verifies the complete manifest and loads each instance's JSON summary and
-four Parquet tables. The returned `PublishedBatch` includes `manifest` and
-`instances`. Look up an instance by its ID and access its `summary` or `tables`
-using the file stem, such as `instances["strategy-1"].tables["fills"]`.
+## Invocation
+
+`joseph batch --path-config <config.json|config.yaml> --dir-output <dir> [--start <date> --end <date>]`
+
+The command imports the configured plugins, plans sessions, admits every demand through DAL
+preflight, replays through Mini and publishes a result directory. The inclusive research dates come
+from `--start`/`--end` when both are supplied, otherwise from the configuration; the flags must be
+supplied together and the result records which source supplied the dates.
+
+A strategy opts into calendar planning with `planning = "calendar"` and an integer
+`warmup_sessions`. Before its data demands are evaluated, the command admits a `trading_calendar`
+demand for every civil date from a deterministic lookback (`max(21, 3 x count)` days before the
+start; none when the count is zero) to the end. Calendar events carry no symbol; an event is a
+trading date when its `is_trading` is true or absent, with the date in `trade_date` or `day`. The
+replay sessions are the trading dates inside the interval and the warm-up sessions are the trading
+dates before it, up to the count. The strategy receives them through `plan(sessions, warmup)`
+when it defines the method, otherwise in `sessions` and `warmup_dates`. A calendar that cannot
+supply the interval or the warm-up fails before data demands with the missing dates named.
+
+## Reading a result
+
+Read a result with `joseph_mini.batch_results.read_results(Path("output"))`. The reader verifies
+the complete manifest and loads each instance's JSON summary and tables. The returned
+`PublishedBatch` includes `manifest`, `instances` and, for format `v2`, `run`. Look up an instance
+by its ID and access its `summary` or `tables` using the file stem, such as
+`instances["strategy-1"].tables["fills"]`.
+
+## Manifest
 
 `manifest.json` is published after the required files have been written. It reports
-`format_version: "v1"`, `status: "complete"`, the configured inclusive `start`
-and `end` dates, and an ordered `instances` list. Each entry records `instance_id`,
-registered `klass`, `decision_timing`, `look_ahead_sensitive`, `provenance` and a
-`files` mapping relative to the manifest. IDs follow configuration order. Two
-instances of the same class have different IDs. A `same_close` decision uses the
-same close for signal and execution and is marked look-ahead-sensitive.
+`format_version` (`v1` or `v2`), `status: "complete"`, the effective inclusive `start` and `end`
+dates, and an ordered `instances` list. A `v2` manifest also records `date_source` (`cli` or
+`config`) and `run: "run.json"`. Each instance entry records `instance_id`, registered `klass`,
+`decision_timing`, `look_ahead_sensitive`, `provenance` and a `files` mapping relative to the
+manifest; a `v2` entry also records `decisions_recorded`. IDs follow configuration order. Two
+instances of the same class have different IDs. A `same_close` decision uses the same close for
+signal and execution and is marked look-ahead-sensitive.
 
-Provenance records the actual DAL capability and provider used for each demand.
-Each revision includes its source, revision ID, content digest and covered data
-cells. Provenance identifies the selected data independently of cache location.
+Provenance records the actual DAL capability and provider used for each demand, planning demands
+first. Each revision includes its source, revision ID, content digest and covered data cells.
+Provenance identifies the selected data independently of cache location.
+
+## Run metadata (v2)
+
+`run.json` records the effective configuration as a safe projection, `date_source`, the Python and
+package versions of the run, and one entry per strategy: `instance_id`, `klass`, its self-described
+`identity` when the strategy provides `describe()` (empty otherwise), the derived `sessions` and
+`warmup_dates`, and the `planning` provenance. In the projection, a path outside the configuration's
+base directory is reduced to its file name and the value of any key containing TOKEN, KEY, SECRET
+or PASSWORD is replaced by `[REDACTED]`.
+
+## Tables
 
 | File per instance | Fields |
 | --- | --- |
@@ -25,18 +60,44 @@ cells. Provenance identifies the selected data independently of cache location.
 | `fills.parquet` | `trading_date`, `timestamp`, `fill_id`, `order_id`, `symbol`, `side`, `offset`, `fill_price`, `fill_quantity`, `fee` |
 | `positions.parquet` | `trading_date`, `symbol`, `direction`, `quantity`, `avg_price`, `margin` for positions after daily settlement |
 | `ledger.parquet` | `trading_date`, `timestamp`, `entry_id`, `entry_type`, signed `amount`, `balance_after`, nullable `source_id` and `symbol` |
+| `orders.parquet` (v2) | `trading_date`, `order_id`, nullable `decision_id`, `kind`, `symbol`, `side`, `offset`, `quantity`, `status`, `filled_quantity`, nullable `average_fill_price`, nullable `reason` |
+| `decisions.parquet` (v2) | `trading_date`, `decision_id`, `timestamp`, `symbol`, `target_quantity`, nullable `weight`, nullable `payload` |
+| `allocations.parquet` (v2) | `trading_date`, `decision_id`, `requested_quantity`, nullable `admitted_quantity`, nullable `reason` |
 
-Parquet dates use `date32`. Timestamps are ISO 8601 strings preserving the input
-UTC offset when present. An offset-free timestamp carries the engine's local
-wall-clock time. Counts are integers. Quantities are fractional-capable lots.
-Prices are in the contract's quote units. Monetary values use the account
-currency and retain float64 precision. Equity is the engine's settled ledger
-balance before deducting reserved margin. Fees are positive costs obtained
-from commission ledger entries. The ledger contains each cumulative entry once,
-on the replay day that generated it. Columns are non-nullable except where noted.
-Empty tables retain the v1 schema.
-An explicitly planned day with no signals and no open positions still has a
-daily row. It records zero fills and carries forward equity.
+Parquet dates use `date32`. Timestamps are ISO 8601 strings preserving the input UTC offset when
+present. An offset-free timestamp carries the engine's local wall-clock time. Counts are integers.
+Quantities are fractional-capable lots. Prices are in the contract's quote units. Monetary values
+use the account currency and retain float64 precision. Equity is the engine's settled ledger
+balance before deducting reserved margin. Fees are positive costs obtained from commission ledger
+entries. The ledger contains each cumulative entry once, on the replay day that generated it.
+Columns are non-nullable except where noted. Empty tables retain the schema. An explicitly planned
+day with no signals and no open positions still has a daily row with zero fills and carried equity.
 
-Choose a new or empty directory for every run. A failed run can leave files in
-the reserved directory. The reader requires a complete manifest and all files.
+## Trace (v2)
+
+`orders.parquet` holds every terminal order snapshot: filled, partial, rejected or cancelled, with
+the rejection or cancellation reason. A decision order has an ID of the form
+`target-<date>-<index>-<attempt>`; its `decision_id` is `<date>#<index>` and `kind` is `decision`.
+Engine forced closes at the end of the window have IDs starting with `backtest-finalize-`, `kind`
+`finalization` and no decision. Any other order has `kind` `other` and no decision.
+
+`decisions.parquet` holds the records a strategy appends to its `decisions` attribute while it
+prepares replay days. A strategy that records decisions must record exactly one per opportunity of
+each replay day, in opportunity order and including zero targets, with the explicit trading date;
+the command verifies that equality before publication and fails the run when it does not hold.
+When a strategy records nothing the table is empty and the manifest states that decisions were not
+recorded, so an unrecorded stage is distinguishable from a recorded empty one.
+
+`allocations.parquet` holds, for every opportunity, the requested quantity, the quantity admitted
+after capital, fee and margin allocation and a reason when they differ; opportunities skipped by the
+session admission window carry no admitted quantity. A fill links to its order by `order_id`, an
+order to its decision by `decision_id`, and a decision to its allocation by `decision_id`.
+
+## Compatibility and failure
+
+The reader accepts complete `v1` and `v2` results. A `v1` result has the first four tables and no
+run metadata, orders, decisions or allocations; writers publish `v2`.
+
+Choose a new or empty directory for every run. A failed run can leave files in the reserved
+directory; its output is not marked complete and the reader requires the complete manifest and all
+files.
