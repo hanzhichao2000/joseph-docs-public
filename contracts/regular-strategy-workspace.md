@@ -38,9 +38,14 @@ The strategy declares all data demands required for a run independently of sourc
 preflight must admit the instruments, capabilities and coverage actually used, including dynamically
 selected instruments and supporting data where required. Record the actual admitted revisions.
 A dynamic selection must have a checkable demand scope and an auditable record of what was used;
-data cannot be consumed outside admitted coverage. Unsupported or insufficient coverage may use
-only the existing DAL fallback rules. Authentication, operational and invalid-data failures must
-not be silently converted into a successful result; unmet demands fail the run explicitly.
+data cannot be consumed outside admitted coverage. For a gap in the selected source, acquisition
+is permitted only under the applicable [provider protocol](provider-protocol.md#replay) and
+[replay policy](provider-replay-policy.md); it is distinct from switching sources. Batch may try a
+lower-priority source for the whole demand only when the selected source explicitly reports it as
+unsupported or its coverage as insufficient. It must not stitch sources within a demand. Strict-local
+mode refuses live transports; an unmet demand fails explicitly. Authentication, operational and
+invalid-data failures must not trigger source fallback or be reported as successful results. These
+requirements do not adopt or require the separately proposed preflight API in the provider protocol.
 
 Factors used for strategy decisions are implemented and executed through the Joseph Alpha factor
 framework and its [factor kernel protocol](../packages/joseph-alpha/contracts/factor-kernel-protocol.md).
