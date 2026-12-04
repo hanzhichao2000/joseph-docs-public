@@ -24,6 +24,12 @@ guides/         install, quickstart, testing thresholds, how to add a strategy o
 rules/          shared-public agent rules; repos/<package>/local.md per package
 ```
 
+## Strategy research
+
+The [regular strategy workspace contract](contracts/regular-strategy-workspace.md) defines the target
+form for configuration, data admission, execution trace and business notebook delivery. Pilot
+exploration remains outside that contract.
+
 ## For consumers
 
 ```bash
