@@ -12,6 +12,9 @@ submodule. Do not copy long documents here; write the contract down in a few lin
 
 - [Environment fidelity](environment-fidelity.md): why the family is organized around the trading
   environment — the three owned definitions, the environment tiers and cross-tier consistency.
+- [Runtime boundaries](runtime-boundaries.md): how data, decisions and orders move — data only
+  through admission and delivered by the host, orders only in the OMS, execution algorithms and
+  gateways as plugins around it, and the vocabulary the family uses for them.
 
 Two executable rules, enforced locally by the pre-push hook (the private dev CLI public-layer check)
 when the private dev CLI is installed; otherwise the hook warns and skips. CI does not run the public-layer or line-cap check:
