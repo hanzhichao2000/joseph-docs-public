@@ -2,7 +2,8 @@
 
 Short, field-level, at most 200 lines each.
 
-- [Batch result format v1](batch-results.md)
+- [Batch invocation and result format](batch-results.md)
+- [Batch configuration and weight strategies](weight-strategies.md)
 
 ## Snapshot simulator
 
