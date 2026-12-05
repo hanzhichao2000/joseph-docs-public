@@ -8,7 +8,7 @@ A subclass declares a non-empty registered `name`. `decision_timing` defaults to
 
 ## Execution attributes
 
-A strategy declares `initial_capital`, `commission_config` and whether `session_admission` applies. The base leaves capital and commission configuration unset and does not construct executor-specific configuration. The executor validates the supplied values. Session admission defaults to false.
+A strategy does not declare capital or commission settings: these belong to the portfolio account. The executor rejects a strategy that declares either before data access. A strategy may declare whether `session_admission` applies; it defaults to false.
 
 ## Calendar planning
 
@@ -16,10 +16,10 @@ A strategy declares `initial_capital`, `commission_config` and whether `session_
 
 ## Decisions
 
-`record_decision(trading_date, timestamp, symbol, target_quantity, weight=None, **inputs)` appends to `decisions`. A record retains these fields, with additional inputs in an `inputs` mapping. Its `decision_id` is `<trading_date>#<index>`, where the index counts records for that trading date from zero. Dates are explicit rather than inferred from timestamps. The list starts empty and is available for executor publication.
+`record_decision(trading_date, timestamp, symbol, weight=None, quantity=None, **inputs)` appends to `decisions`. Exactly one of weight and quantity is required. A weight record identifies a product by `symbol` and carries `weight` without quantity; a direct-quantity record identifies a contract by `symbol` and carries `quantity` without weight. Additional inputs are in an `inputs` mapping. Its `decision_id` is `<trading_date>#<index>`, where the index counts records for that trading date from zero. Dates are explicit rather than inferred from timestamps. The list starts empty and is available for executor publication.
 
 A strategy that records decisions must record exactly one for each target opportunity it hands to execution, in opportunity order for each date, including zero targets. Thus the record index equals the opportunity index, including opportunities later skipped by admission. Executors may verify that correspondence.
 
 ## Data demands and preparation
 
-Concrete strategies implement `demands(start, end)` to declare their dated data requirements and `prepare(start, end, events)` to prepare replay days from admitted events. The base methods raise `NotImplementedError` naming the missing implementation. The concrete strategy supplies any executor- or data-access-specific types.
+Concrete strategies implement `demands(start, end)` to declare their dated data requirements and `prepare(start, end, events)` from admitted events. A weight strategy yields, per replay day, ordered `(timestamp, product, weight)` targets and records one decision per target. A direct-quantity strategy prepares replay days for execution. Money and execution inputs are not the strategy's. The base methods raise `NotImplementedError` naming the missing implementation. The concrete strategy supplies any executor- or data-access-specific types.
