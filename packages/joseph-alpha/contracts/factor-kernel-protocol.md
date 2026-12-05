@@ -43,5 +43,11 @@ producer encodes. The schema is recommended, not required wholesale: a
 kernel declares only the columns it needs, `end` remains mandatory, and extra input columns are
 allowed and ignored unless declared. See [backend protocol](alpha-backend-protocol.md) for validation.
 
-Incremental primitives, state carry and checkpointing are deferred; they are not part of this
-protocol version.
+## Incremental execution
+
+`ReferenceExecutor.incremental(table, kernel)` is the live-shaped path: it computes each bar from
+admitted history. For bounded context it calls the kernel on the current bar and the declared number
+of preceding bars; for `incremental_state` it calls the kernel on the full prefix. Each window is
+validated as in one-pass execution, and the last result is retained. For a causal kernel the results
+at every bar equal the one-pass result. State is recomputed from the prefix, not carried across calls;
+state-carry primitives and checkpointing remain deferred.
