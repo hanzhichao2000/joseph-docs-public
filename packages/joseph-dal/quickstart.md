@@ -27,11 +27,11 @@ The DAL package requires Python 3.11 or later. This quickstart has been verified
 Python 3.12; other platforms and Python versions have not been verified. Native Windows is not
 supported by the pinned DAL because it uses the Unix-only `fcntl` interface.
 
-Install DAL from its public GitHub repository. The pinned commit below is the one this guide was
-verified against; it bundles the synthetic sample used here:
+Install DAL from its public GitHub repository. The pinned commit below is the `v0.3.1` release
+of DAL; it bundles the synthetic sample used here:
 
 ```bash
-python -m pip install "joseph-dal @ git+https://github.com/hanzhichao2000/joseph-dal.git@f298d0543a4a67a3a3d79e941b1b88f79faebf42"
+python -m pip install "joseph-dal @ git+https://github.com/hanzhichao2000/joseph-dal.git@e66c77786b081260275423fa7a14d4385e890de1"
 ```
 
 Installation needs network access to GitHub. No credentials, tokens, or market-data provider
