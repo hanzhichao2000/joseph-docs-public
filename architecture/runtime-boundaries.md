@@ -12,9 +12,12 @@ Two words carry the execution side; older names are retired so that one word nev
 - **execution** — an execution algorithm: turns a target into child orders over time (immediate,
   TWAP, VWAP). Package family `joseph-exec`. Not "executor".
 - **gw** — a trading gateway: turns order commands into execution reports (bar fills, tick fills, a
-  venue). Package family `joseph-gw`. Not "simulator contract", "fill policy" or "live engine".
+  venue). Package family `joseph-gw`. Not "simulator contract" in the transport sense or
+  "live engine". Mini's `FillPolicy` is an internal interim seam, not a gateway.
 - **backend** — a factor kernel runner behind the Alpha backend protocol.
 - **OMS** — the order owner: order lifecycle and admission, in `joseph-mini`.
+- **host** — the process that admits data, loads strategies and plugins, drives days and publishes
+  results.
 - **trading day** — the unit of atomicity and settlement: bar events at any frequency are filled in
   order, then settled once at the settlement timestamp. "Day" names the settlement unit, not the
   bar frequency.
