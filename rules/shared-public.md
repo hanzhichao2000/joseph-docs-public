@@ -35,6 +35,12 @@ operations, research governance and the roadmap control plane live in
   on every accept, reject, supersede and reconcile decision.
 - Backtest and live share the trading core. The pilot experiment layer is outside that core by
   design and produces hypotheses only.
+- Runtime boundaries (see the public architecture page of that name): data enters only through DAL
+  admission and reaches strategies and the day loop as events the host delivers; neither opens a
+  source. Orders exist only in the OMS; the OMS calls the execution and gateway host packages and
+  never a plugin, and a plugin never sees the OMS. Vocabulary: execution is an algorithm, gw is a
+  gateway; "executor" names neither. New modules keep these boundaries and say so in their package
+  documentation.
 - Dashboard code only consumes data; validations belong in verification or tests.
 
 ## Package and repository conventions

@@ -1,6 +1,7 @@
 README.md
 architecture/README.md
 architecture/environment-fidelity.md
+architecture/runtime-boundaries.md
 contracts/dependency-direction.md
 contracts/repo-map.md
 contracts/fidelity-tiers.md
