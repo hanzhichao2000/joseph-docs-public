@@ -1,7 +1,8 @@
 # Shared public rules
 
-These rules apply to every public joseph-* package. A package's `AGENTS.md` is generated from
-this file plus its own `repos/<package>/local.md`. Owner authorization, vendor/provider
+These rules apply to every public joseph-* package. A package's `AGENTS.md` is intended to be
+generated from this file plus its own `repos/<package>/local.md`, but generation is not wired;
+maintain the current package files manually. Owner authorization, vendor/provider
 operations, research governance and the roadmap control plane live in
 `rules/shared-private.md` in the private docs repository.
 
@@ -51,7 +52,8 @@ operations, research governance and the roadmap control plane live in
 - Hosts are plugins (DAL providers, alpha backends) discovered by entry points; hosts import no
   plugin. A guard test proves no provider or backend literal appears in host code.
 - Documentation lives in the docs layer, mounted as a submodule at `docs/`; code repositories carry
-  no prose documentation. `AGENTS.md` is generated and records the pinned docs commit.
+  no prose documentation. Maintain `AGENTS.md` manually until generation is wired; a generated file
+  should record the pinned docs commit.
 - A cross-repository contract change lands in the docs layer first; the code PR bumps the submodule
   pointer. An un-bumped repository stays governed by the revision it pins.
 - Evidence attaches to GitHub Issues as run manifests (revision ids, repository SHAs, CI run URL).
