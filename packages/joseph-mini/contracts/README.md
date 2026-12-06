@@ -4,6 +4,8 @@ Short, field-level, at most 200 lines each.
 
 - [Batch invocation and result format](batch-results.md)
 - [Batch configuration and weight strategies](weight-strategies.md)
+- [Strategy account binding](strategy-binding.md): which strategies the batch binds to their
+  share of the account, when, and what a strategy never receives
 
 ## Snapshot simulator
 

@@ -42,7 +42,7 @@ boundary.
 |---|---|---|
 | vector | precomputed features + vectorized evaluation; ideal fills | hypothesis_only |
 | day (bar fidelity) | mini day-engine: close / next-open / VWAP fills with volume limits | claim-grade with a qualified source |
-| tick | simulator contract: shared liquidity budget, deterministic stream | claim-grade; private evidence |
+| tick | L2 snapshot simulator contract: shared liquidity budget, deterministic stream | claim-grade; private evidence |
 | live | mini live-engine and a gateway | live evidence |
 
 Pilot is the playground: light, open-source tools, pinned revisions. Its results are hypotheses

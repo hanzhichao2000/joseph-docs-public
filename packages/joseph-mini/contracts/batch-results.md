@@ -8,7 +8,8 @@ The command imports the configured plugins, plans sessions, admits every demand 
 preflight, replays through Mini and publishes a result directory. The inclusive research dates come
 from `--start`/`--end` when both are supplied, otherwise from the configuration; the flags must be
 supplied together and the result records which source supplied the dates. See
-[batch configuration and weight strategies](weight-strategies.md) for portfolio and target setup.
+[batch configuration and weight strategies](weight-strategies.md) for the portfolio and target
+setup.
 
 A strategy opts into calendar planning with `planning = "calendar"` and an integer
 `warmup_sessions`. Before its data demands are evaluated, the command admits a `trading_calendar`
@@ -48,12 +49,13 @@ Provenance identifies the selected data independently of cache location.
 `run.json` records the effective configuration as a safe projection, `date_source`, the Python and
 package versions of the run, and one entry per strategy: `instance_id`, `klass`, its self-described
 `identity` when the strategy provides `describe()` (empty otherwise), the derived `sessions` and
-`warmup_dates`, the `planning` provenance, and `universe`. The latter has one record per weight
-target, with `day`, per-day target `index`, `product`, DAL universe `decision_id`, `version`,
-`status`, effective `contract`, `gaps`, and rule `name` and `version`. Its DAL decision ID is
-distinct from the trace decision ID (`day#index`). In the projection, a path outside the
-configuration's base directory is reduced to its file name and the value of any key containing
-TOKEN, KEY, SECRET or PASSWORD is replaced by `[REDACTED]`.
+`warmup_dates`, the `planning` provenance and, for a weight strategy, `universe`, `allocation_context`
+and `universe_gaps`. `universe` has one record per weight target: `day`, per-day target `index`,
+`product`, the DAL universe `decision_id`, `version`, `status`, effective `contract`, `gaps`, and the
+rule's `name` and `version`. Its DAL decision ID is distinct from the trace decision ID (`<date>#<index>`).
+In the projection, a path outside the configuration's
+base directory is reduced to its file name and the value of any key containing TOKEN, KEY, SECRET
+or PASSWORD is replaced by `[REDACTED]`.
 
 ## Tables
 
@@ -64,10 +66,10 @@ TOKEN, KEY, SECRET or PASSWORD is replaced by `[REDACTED]`.
 | `fills.parquet` | `trading_date`, `timestamp`, `fill_id`, `order_id`, `symbol`, `side`, `offset`, `fill_price`, `fill_quantity`, `fee`, nullable `submitted_at`, `filled_at` |
 | `positions.parquet` | `trading_date`, `symbol`, `direction`, `quantity`, `avg_price`, `margin` for positions after daily settlement |
 | `ledger.parquet` | `trading_date`, `timestamp`, `entry_id`, `entry_type`, signed `amount`, `balance_after`, nullable `source_id` and `symbol` |
-| `orders.parquet` (v2) | `trading_date`, `order_id`, nullable `decision_id`, `kind`, `symbol`, `side`, `offset`, `quantity`, `status`, `filled_quantity`, nullable `average_fill_price`, `reason`, `submitted_at`, `filled_at` |
+| `orders.parquet` (v2) | `trading_date`, `order_id`, nullable `decision_id`, `kind`, `symbol`, `side`, `offset`, `quantity`, `status`, `filled_quantity`, nullable `average_fill_price`, nullable `reason`, nullable `submitted_at`, nullable `filled_at`, nullable `placed_at` |
 | `decisions.parquet` (v2) | `trading_date`, `decision_id`, `timestamp`, `symbol`, nullable `target_quantity`, nullable `weight`, nullable `payload` |
-| `allocations.parquet` (v2) | `trading_date`, `decision_id`, nullable `requested_quantity`, `admitted_quantity`, `share`, `notional`, `reason` |
-
+| `allocations.parquet` (v2) | `trading_date`, `decision_id`, nullable `requested_quantity`, nullable `admitted_quantity`, nullable `share`, nullable `notional`, nullable `reason` |
+| `actions.parquet` (v2) | `trading_date`, `timestamp`, `order_id`, `decision_id`, `action`, `reason`, `required_margin`, `available_margin` |
 Parquet dates use `date32`. Timestamps are ISO 8601 strings preserving the input UTC offset when
 present. An offset-free timestamp carries the engine's local wall-clock time. Counts are integers.
 Quantities are fractional-capable lots. Prices are in the contract's quote units. Monetary values
@@ -81,37 +83,42 @@ day with no signals and no open positions still has a daily row with zero fills 
 
 `orders.parquet` holds every terminal order snapshot: filled, partial, rejected or cancelled, with
 the rejection or cancellation reason. A decision order has an ID of the form
-`target-<date>-<opportunity-index>-<attempt>` and `kind` is `decision`. For a weight target,
-`decision_id` is `<date>#<target-index>`: the index is its order among that day's weight targets,
-not its opportunity index, which can differ when a universe gap is skipped. Direct-quantity orders
-use the opportunity index. Engine forced closes at the end of the window have IDs starting with
-`backtest-finalize-`, `kind` `finalization` and no decision. Any other order has `kind` `other` and
-no decision.
+`target-<date>-<index>-<attempt>` and `kind` is `decision`. For a direct-quantity order its
+`decision_id` is `<date>#<index>`, the opportunity index. For a weight target it is
+`<date>#<target-index>`, the order of that target among the day's weight targets, which differs
+from the opportunity index when a universe gap is skipped.
+Engine forced closes at the end of the window have IDs starting with `backtest-finalize-`, `kind`
+`finalization` and no decision. A position still open on the last replayed day is closed on the bar
+at that day's settlement time: a symbol with no bar at that time fails the run (`missing final
+bar`), as does a forced close that does not fill, and nothing is published. Any other order has
+`kind` `other` and no decision.
 
 `decisions.parquet` holds the records a strategy appends to its `decisions` attribute while it
-prepares replay days. A strategy that records decisions must record exactly one per opportunity
-(or per weight target, including gaps) of each replay day, in order and including zero targets,
-with the explicit trading date;
+prepares replay days. A strategy that records decisions must record exactly one per opportunity of
+each replay day, in opportunity order and including zero targets, with the explicit trading date;
 the command verifies that equality before publication and fails the run when it does not hold.
 When a strategy records nothing the table is empty and the manifest states that decisions were not
 recorded, so an unrecorded stage is distinguishable from a recorded empty one.
 
 `allocations.parquet` holds, for every opportunity, the requested quantity, the quantity admitted
 after capital, fee and margin allocation and a reason when they differ; opportunities skipped by the
-session admission window carry no admitted quantity. Weight allocations also record the instance
-`share` and target `notional` (`share * abs(weight)`). A universe gap with no effective contract
-has null quantities, share and notional, and a gap reason. A fill links to its order by `order_id`
-(the fills table has no `decision_id` column); the order links to its decision by `decision_id`,
-and a decision to its allocation by `decision_id`.
+session admission window carry no admitted quantity. A weight allocation also records the instance
+`share` and the target `notional` (`share * abs(weight)`); a universe gap with no effective contract
+has null quantities, share and notional, and a gap reason. A fill links to its order by `order_id`,
+an order to its decision by `decision_id`, and a decision to its allocation by `decision_id`.
 
-## Execution timing
-
-`same_close` is the default timing and is look-ahead-sensitive: the decision and execution use the
-same bar close. Strategies declare their `decision_timing` explicitly. Weight strategies may instead specify `next_open`: an order is submitted at the decision
-bar and filled at the next tradable bar's open. Pending orders can cross a session boundary; when
-no next bar is available within the replay window, they are cancelled with reason `window end`.
-The `submitted_at` and `filled_at` fields distinguish the clocks; fill `timestamp` is the fill
-clock. Direct-quantity strategies currently accept `same_close` only.
+Orders travel through a trading gateway ([protocol](../../../contracts/trading-gateway-protocol.md)).
+The batch setting `gateway` names the gateway plugin, `gw-bar` when unset, and the run record
+names the attached one. An order row's `submitted_at` is the decision's `as_of`; `placed_at` is the
+time the gateway reports placing the order and is absent when it never placed it; a fill row's
+`timestamp` is the gateway's fill clock. Under `next_open` an order decided on a trading day's
+last bar is held by the gateway and filled at the next trading day's first bar on its
+decision-time admission. The strategy declares its `decision_timing`: `same_close` is
+look-ahead-sensitive, a weight strategy may declare `next_open` instead, and a direct-quantity
+strategy accepts `same_close` only. A cancelled order's reason is the owner's when it requested the
+cancellation, and otherwise the gateway's: `window end`, `no fill at the bar`, `participation` or
+`dependency unfilled`. `actions.parquet` holds one row for each waiting opening order cancelled by a risk re-check,
+including its required and available margin and the cancellation reason.
 
 ## Compatibility and failure
 
