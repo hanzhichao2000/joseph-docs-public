@@ -1,6 +1,6 @@
 # Trading gateway protocol (joseph-trading-gw)
 
-Status: released in `joseph-trading-gw` 0.1.0; Mini runs its orders through it from 0.5.0.
+Status: released in `joseph-trading-gw` 0.1.2; Mini runs its orders through it from 0.5.0.
 Companion contracts: [data model](data-model.md), [repo map](repo-map.md),
 [L2 snapshot simulator](../packages/joseph-trading-gw/contracts/l2-snapshot-simulator.md).
 
@@ -71,10 +71,13 @@ A gateway may report several fills for one order; together they do not exceed it
 ## What the session checks
 
 The session fails the run, naming the report or command, on: a report about an order it never
-submitted; a command whose `after` names an order it has not received, before the plugin sees the
-command; a cancellation of an unknown order; a report whose `gateway_id` is not the attached
-plugin's; a report whose venue clock is earlier than the previous report of the same order. It
-passes a repeated report identifier and a report that follows a terminal one through unchanged.
+submitted; a command whose order identifier it already received or whose `after` names an order it
+has not received, before the plugin sees the command; a cancellation of an unknown order; a report
+whose `gateway_id` is not the attached plugin's; a report whose venue clock is earlier than the
+order's receipt or the previous report of the same order. It passes a repeated report identifier and
+a report that follows a terminal one through unchanged. The session does not check that a report
+identifier is new or that fills stay within an order's quantity; those are the owner's
+responsibilities: the owner applies a report once and refuses a fill beyond the remaining quantity.
 
 ## Placement
 
@@ -128,7 +131,7 @@ bar's trading day back.
 - Entry-point group: `joseph_trading_gw.gateways`. The entry-point name is the gateway id; the
   object is a callable that takes the run's inputs and returns a `GatewayPlugin`.
 - The host opens a session with `joseph_trading_gw.open_session(name, **inputs)`. An unknown id
-  fails naming the installed ids.
+  fails naming the installed ids. A duplicate entry-point name fails discovery.
 - Neither the host package nor an owner imports a plugin module; each carries a test that fails on
   such an import.
 
@@ -139,14 +142,17 @@ bar's trading day back.
 | who owns orders; commands and reports; clocks; plugin discovery; placement | this contract | every gateway |
 | how an order is matched against a book or a bar; the vectors | [L2 snapshot simulator contract](../packages/joseph-trading-gw/contracts/l2-snapshot-simulator.md) | `gw-bar` passes the bar class; the tick kernel passes all |
 
-## What `gw-bar` 0.1.0 does
+## What `gw-bar` 0.1.2 does
 
 - Price: the decision bar's close, or the next bar's open. Optional slippage, on binary floats.
   Optional participation: at most `floor(volume × participation)` of a bar, shared by the orders
   filling at it. A buy at or above the bar's upper price limit, or a sell at or below its lower
   limit, does not fill.
-- A command whose symbol has no bar at `as_of` is rejected with "no bar at as_of". An order that
-  cannot fill at its bar is cancelled with "no fill at the bar"; a partial fill is followed by a
-  cancellation of the rest with "participation".
+- A `same_close` command whose symbol has no bar at `as_of` is rejected with "no bar at as_of";
+  a `next_open` command is held and waits for its bar. An order that cannot fill at its bar is
+  cancelled with "no fill at the bar"; a partial fill is followed by a cancellation of the rest
+  with "participation".
+- A limit order fills only at or inside its limit on the slipped price. A limit order without a
+  price is rejected with "limit order without a price".
 - Identifiers: `"<order_id>_RECEIVED"`, `_PLACED`, `_FILL`, `_CANCEL`, `_REJECT`.
-- Not implemented: the `typical` price, resting limits and an order's limit price.
+- Not implemented: the `typical` price and resting limits.

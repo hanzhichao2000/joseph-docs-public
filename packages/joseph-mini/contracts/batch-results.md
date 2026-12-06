@@ -101,8 +101,8 @@ time the gateway reports placing the order and is absent when it never placed it
 last bar is held by the gateway and filled at the next trading day's first bar on its
 decision-time admission. A cancelled order's reason is the owner's when it requested the
 cancellation, and otherwise the gateway's: `window end`, `no fill at the bar`, `participation` or
-`dependency unfilled`. `actions.parquet` holds the risk re-check: each open opening order's
-required and available margin when it was checked and what was done to it.
+`dependency unfilled`. `actions.parquet` holds one row for each waiting opening order cancelled by a risk re-check,
+including its required and available margin and the cancellation reason.
 
 ## Compatibility and failure
 

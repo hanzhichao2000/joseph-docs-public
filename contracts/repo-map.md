@@ -10,6 +10,7 @@ Ten packages by runtime role. The frozen monolith is the transitional source of 
 | joseph-mini | public | generic trading core: runtime, portfolio, account, OMS, hard-risk, day-engine; no strategy-specific code | joseph-trading-gw for order transport and fills; single JO execution authority |
 | joseph-pilot | public | experiment layer on open-source packages only (pluggable engines, notebooks); example and textbook strategy replications with a cited `SOURCE.md`; never a proprietary strategy | open-source engines; unrelated to the trading core |
 | joseph-trading-gw (host + gw-bar) | public | trading gateway: the session the order owner calls, the plugin protocol, entry-point discovery; `gw-bar` fills from bars and holds a `next_open` order across a session boundary | joseph-api only; venue adapters are plugins (vn.py later) |
+| joseph-trading-gw-plugin-vnpy (planned) | public | a venue adapter for vn.py as a gateway plugin | vn.py; never the order owner |
 | the private tick kernel | private | tick simulator kernel | implements the public trading gateway protocol as a plugin; passes the L2 snapshot simulator contract's vectors |
 | the private accelerated backend | private | accelerated alpha backend | implements alpha's public backend protocol |
 | the private sandbox | private | private factors and strategies; adopts mini module by module | the public packages; never a dependency of one |
@@ -25,6 +26,7 @@ Conventions:
 
 - `-native` = private repository implementing a public host contract, admitted only after passing
   the host's public equivalence vectors (exact for discrete outputs, declared tolerance for floats).
+  A live gateway is admitted on live evidence, not on the equivalence vectors.
 - Tracing emission lives in joseph-mini; the private observability package consumes traces (analytics, dashboard). A public
   package never imports a private package: the private observability package, the private sandbox, the -native backends, the private vendor provider.
 - pilot and mini share no code; the only shared substrate is a pinned revision. Promotion is
