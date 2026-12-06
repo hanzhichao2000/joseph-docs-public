@@ -6,8 +6,9 @@
 Public architecture authority, cross-repository contracts and shared agent rules for the
 joseph-* package family.
 
-- Public packages mount this repository as a submodule at `docs/` and generate a thin
-  `AGENTS.md` from `rules/`. There is no prose documentation inside code repositories.
+- Public packages mount this repository as a submodule at `docs/` and keep a thin `AGENTS.md`.
+  Generation from `rules/` is planned but not wired; current package files are maintained manually.
+  There is no prose documentation inside code repositories.
 - The private docs repository pins this repository as a submodule at `public/` and holds only the
   internal delta (vendor, research and control-plane material). Public claims stand on public
   layers only.
@@ -36,7 +37,8 @@ exploration remains outside that contract.
 git submodule add https://github.com/hanzhichao2000/joseph-docs-public.git docs
 ```
 
-`AGENTS.md` is generated from this repository's `rules/`; the generated file records the pinned
+`AGENTS.md` generation from this repository's `rules/` is planned but not wired. Maintain the current
+package files manually; when generation is introduced, the generated file should record the pinned
 commit in its header. Contract changes land here first; consumers bump the submodule pointer in
 the same code PR.
 
