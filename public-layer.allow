@@ -47,3 +47,14 @@ contracts/trading-gateway-protocol.md
 contracts/runtime-conventions.md
 contributing/README.md
 templates/tutorial.md
+packages/joseph-trading-gw/contracts/l2-snapshot-simulator-semantics.md
+packages/joseph-trading-gw/contracts/l2-snapshot-simulator-vectors-2.md
+packages/joseph-trading-gw/contracts/l2-snapshot-simulator-vectors.md
+packages/joseph-trading-gw/contracts/l2-snapshot-simulator.md
+packages/joseph-trading-gw/contracts/l2-vector-bar-004.md
+packages/joseph-trading-gw/contracts/l2-vector-book-003.md
+packages/joseph-trading-gw/contracts/l2-vector-book-014.md
+packages/joseph-trading-gw/contracts/l2-vector-book-015.md
+packages/joseph-trading-gw/contracts/l2-vector-book-016.md
+packages/joseph-trading-gw/contracts/l2-vector-book-017.md
+packages/joseph-trading-gw/contracts/l2-vector-book-018.md
