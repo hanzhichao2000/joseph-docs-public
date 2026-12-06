@@ -12,8 +12,8 @@ Two words carry the execution side; older names are retired so that one word nev
 - **execution** — an execution algorithm: turns a target into child orders over time (immediate,
   TWAP, VWAP). Package family `joseph-exec`. Not "executor".
 - **gw** — a trading gateway: turns order commands into execution reports (bar fills, tick fills, a
-  venue). Package family `joseph-gw`. Not "simulator contract" in the transport sense or
-  "live engine". Mini's `FillPolicy` is an internal interim seam, not a gateway.
+  venue). Package family `joseph-trading-gw`. Not "simulator contract" in the transport sense
+  or "live engine". An internal fill seam, such as Mini used before 0.5.0, is not a gateway.
 - **backend** — a factor kernel runner behind the Alpha backend protocol.
 - **OMS** — the order owner: order lifecycle and admission, in `joseph-mini`.
 - **host** — the process that admits data, loads strategies and plugins, drives days and publishes
@@ -32,10 +32,10 @@ Two words carry the execution side; older names are retired so that one word nev
   day loop receives the inputs of the day it is asked to run. Neither queries a store for more.
 - **Orders exist only in the OMS, and the OMS talks to hosts, not plugins.** An execution algorithm
   hands child orders to the sink `joseph-exec` provides, which forwards to the OMS; the OMS admits
-  them and is the only caller of the `joseph-gw` session, which dispatches to the attached plugin
+  them and is the only caller of the `joseph-trading-gw` session, which dispatches to the attached plugin
   and returns checked reports. A plugin never sees the OMS, the host or Mini.
 - **Nobody knows the gateway.** Neither the host nor an algorithm branches on bar, tick or live;
-  `joseph-gw` attaches the configured plugin and the OMS sees one session either way. Which plugin
+  `joseph-trading-gw` attaches the configured plugin and the OMS sees one session either way. Which plugin
   is attached is host configuration recorded with the run.
 - **One decision function, one cutoff.** Weights are decided at a decision time from the as-of view,
   targets are built at the same time with the same cutoff, and an algorithm sees the same view.
@@ -53,18 +53,20 @@ Two words carry the execution side; older names are retired so that one word nev
 | `joseph-alpha` | strategy base and factor kernels; turns decided weights into sized targets through the allocation the host injects | api |
 | `joseph-mini` | batch host and the deterministic core: OMS, admission, positions, ledger, settlement, day loop | api, dal, exec, gw; no plugin |
 | `joseph-exec` | the execution seam on both sides: the protocol a plugin implements, the context and order sink it hands the plugin, entry-point group, discovery, reference algorithms | api |
-| `joseph-gw` | the gateway seam on both sides: the protocol a plugin implements, the session the OMS calls, entry-point group, discovery; attaches the configured plugin and ships no fill logic itself | api |
-| gateway plugins | bar fills (`joseph-gw-bar`, public), tick fills and venues (`-native` modules, private) | api, gw |
+| `joseph-trading-gw` | the gateway seam on both sides: the protocol a plugin implements, the session the OMS calls, entry-point group, discovery; attaches the configured plugin and ships no fill logic itself | api |
+| gateway plugins | bar fills (`joseph-trading-gw-bar`, public), tick fills and venues (`-native` modules, private) | api, gw |
 
 Each seam follows the provider precedent and has two layers, as between the batch and a provider:
 the package that consumes a kind of plugin defines its protocol and entry-point group, discovers
 it and mediates; the OMS calls that host and never a plugin, and a plugin never sees the OMS.
 Plugins import their host and `joseph-api`. As the batch talks to DAL and never to a provider, the
-OMS talks to `joseph-gw` and never to a gateway plugin.
+OMS talks to `joseph-trading-gw` and never to a gateway plugin.
 A gateway keeps no positions or balances and decides no admission. Its command carries the
 information clock of the decision; its reports carry identifiers, the gateway identity and a venue
 clock. Bars and the window-end signal reach the bar plugin through its own construction; they are
-not protocol methods, so a venue plugin implements the same protocol.
+not protocol methods, so a venue plugin implements the same protocol. The owner pushes the
+bars of one moment together, reads the reports, then decides and submits, and reads the reports
+again; see the [trading gateway protocol](../contracts/trading-gateway-protocol.md).
 
 ## Trading day
 
@@ -77,8 +79,8 @@ session boundary when the day has no next bar, and cancelled with a stated reaso
 
 ## Status
 
-These are invariants of the target form. Today the bar fill rule still lives inside Mini behind an
-internal seam, strategies receive a whole window of admitted events rather than an as-of view, and
-the execution and gateway packages are planned. Each package's documentation states what its
+These are invariants of the target form. `joseph-trading-gw` is released with its bar gateway and
+Mini's 0.5.0 release runs its orders through it; strategies still receive a whole window of admitted
+events rather than an as-of view, and the execution package is planned. Each package's documentation states what its
 current release supports; a component that does not yet satisfy a boundary is named there, not
 assumed.

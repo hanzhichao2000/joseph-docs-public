@@ -78,3 +78,26 @@ distinguish export windows; the tuple does. For snapshot-only exports, `window` 
 
 Serialization is JSON with sorted keys; a round-trip is byte-identical; unknown fields are rejected;
 `path` must be relative.
+
+## Execution DTOs (`joseph_api.execution`)
+
+| DTO | Field | Type | Rule |
+|---|---|---|---|
+| `OrderCommand` | `order_id`, `symbol` | str | non-empty |
+| | `side` | `BUY` \| `SELL` | |
+| | `offset` | `OPEN` \| `CLOSE` \| `CLOSE_TODAY` \| `CLOSE_YESTERDAY` | |
+| | `type` | `MARKET` \| `LIMIT` | |
+| | `quantity` | float | greater than 0 |
+| | `price` | float or absent | greater than 0 when given |
+| | `timing` | `same_close` \| `next_open` | when the gateway places the order |
+| | `as_of` | datetime | the information clock of the decision |
+| | `after` | tuple of str | orders that must fill first; empty by default |
+| `ExecutionReport` | `report_id`, `order_id`, `gateway_id` | str | |
+| | `kind` | `received`, `placed`, `fill`, `reject`, `cancel` | |
+| | `venue_clock` | datetime | the gateway's clock |
+| | `reason` | str or absent | |
+| | `price`, `quantity`, `trading_day` | float, float, date | together on a `fill` and all positive; absent otherwise |
+
+Both are frozen and reject unknown fields; a JSON round-trip is exact. `joseph_api.venue` holds the
+former monolith's provider observations and recovery queries; they are not the gateway's report.
+See the [trading gateway protocol](trading-gateway-protocol.md).

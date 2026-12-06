@@ -28,10 +28,10 @@ packages/joseph-dal/adr/README.md
 packages/joseph-dal/architecture/README.md
 packages/joseph-dal/contracts/README.md
 packages/joseph-dal/contracts/option-capability.md
-packages/joseph-live/README.md
-packages/joseph-live/adr/README.md
-packages/joseph-live/architecture/README.md
-packages/joseph-live/contracts/README.md
+packages/joseph-trading-gw/README.md
+packages/joseph-trading-gw/adr/README.md
+packages/joseph-trading-gw/architecture/README.md
+packages/joseph-trading-gw/contracts/README.md
 packages/joseph-mini/README.md
 packages/joseph-mini/adr/README.md
 packages/joseph-mini/architecture/README.md
@@ -43,6 +43,7 @@ packages/joseph-pilot/architecture/README.md
 packages/joseph-pilot/contracts/README.md
 contracts/data-model.md
 contracts/provider-protocol.md
+contracts/trading-gateway-protocol.md
 contracts/runtime-conventions.md
 contributing/README.md
 templates/tutorial.md
