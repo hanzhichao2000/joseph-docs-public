@@ -3,6 +3,8 @@
 Short, field-level, at most 200 lines each.
 
 - [Batch result format v1](batch-results.md)
+- [Strategy account binding](strategy-binding.md): which strategies the batch binds to their
+  share of the account, when, and what a strategy never receives
 
 ## Snapshot simulator
 
