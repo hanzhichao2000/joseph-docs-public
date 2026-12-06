@@ -1,0 +1,158 @@
+# Trading gateway protocol (joseph-trading-gw)
+
+Status: released in `joseph-trading-gw` 0.1.2; Mini runs its orders through it from 0.5.0.
+Companion contracts: [data model](data-model.md), [repo map](repo-map.md),
+[L2 snapshot simulator](../packages/joseph-trading-gw/contracts/l2-snapshot-simulator.md).
+
+How an order owner hands orders to a gateway and reads what happened to them. `joseph-trading-gw`
+implements the host side; `gw-bar`, a distribution in the same repository, is the first plugin.
+
+## Terms
+
+| Term | Meaning |
+| --- | --- |
+| order owner | admits orders and keeps their state, positions and accounting; the OMS of `joseph-mini` |
+| host | the process that configures a run and opens the session |
+| gateway | turns order commands into execution reports: bar fills, tick fills or a venue |
+| session | what the order owner calls |
+| plugin | what a gateway implements |
+
+## Two layers
+
+```python
+class GatewaySession(Protocol):                      # what the order owner calls
+    def submit(self, command: OrderCommand) -> None: ...
+    def cancel(self, order_id: str) -> None: ...
+    def reports(self) -> Iterator[ExecutionReport]: ...   # checked
+
+class GatewayPlugin(Protocol):                       # what a plugin implements
+    gateway_id: str
+    def submit(self, command: OrderCommand) -> None: ...
+    def cancel(self, order_id: str) -> None: ...
+    def poll(self) -> Iterator[ExecutionReport]: ...      # raw reports
+```
+
+- The owner calls the session and never a plugin; the session is the only caller of a plugin.
+  A plugin never receives the owner, the host or the account.
+- Exactly one plugin is attached to a session, and its `gateway_id` is on every report.
+- A gateway keeps no positions, balances or margin and decides no admission. Which plugin is
+  attached is run configuration, recorded with the run.
+- The same report identifier applied twice changes nothing.
+
+## The command
+
+`OrderCommand` is a DTO of `joseph-api` (see the [data model](data-model.md)): `order_id`,
+`symbol`, `side`, `offset`, `type`, `quantity`, `price`, `timing`, `as_of`, `after`.
+
+| Field | Rule |
+| --- | --- |
+| `timing` | `same_close` or `next_open`: when the gateway places the order. A command carries no time, trigger or attempt. |
+| `as_of` | the information clock of the decision: the latest moment the submitter had seen |
+| `after` | orders that must fill before this one is placed; they reach the session first |
+
+The owner submits an order once and never reschedules it or hands it over again. It builds the
+command from its own order; intent fields stay on the owner's side.
+
+## The report
+
+`ExecutionReport` is a DTO of `joseph-api`: `report_id`, `order_id`, `kind`, `gateway_id`,
+`venue_clock`, `reason`, and on a fill `price`, `quantity`, `trading_day`.
+
+| Kind | Meaning | Venue clock from `gw-bar` |
+| --- | --- | --- |
+| `received` | the gateway took the command | the command's `as_of` |
+| `placed` | the order was placed | `as_of` for `same_close`; the fill bar's close for `next_open` |
+| `fill` | a fill; price, quantity and trading day required, the numbers positive | the fill bar's close |
+| `reject` | the gateway refused the command | `as_of` |
+| `cancel` | a cancellation, by the owner's request or by the gateway | the latest bar seen |
+
+A gateway may report several fills for one order; together they do not exceed its quantity.
+
+## What the session checks
+
+The session fails the run, naming the report or command, on: a report about an order it never
+submitted; a command whose order identifier it already received or whose `after` names an order it
+has not received, before the plugin sees the command; a cancellation of an unknown order; a report
+whose `gateway_id` is not the attached plugin's; a report whose venue clock is earlier than the
+order's receipt or the previous report of the same order. It passes a repeated report identifier and
+a report that follows a terminal one through unchanged. The session does not check that a report
+identifier is new or that fills stay within an order's quantity; those are the owner's
+responsibilities: the owner applies a report once and refuses a fill beyond the remaining quantity.
+
+## Placement
+
+- `same_close`: filled at the decision bar's close. A diagnostic: the result is labelled
+  look-ahead-sensitive.
+- `next_open`: held by the bar gateway and placed at the open of the next eligible bar for the
+  order's contract: the next bar inside the session, or the first bar of the next trading day
+  across a session boundary. It fills on the admission of its decision; nothing is admitted again.
+- Window end: an order still unfilled is cancelled with the reason "window end".
+- A cut after a decision leaves the command unchanged; only the placement and the fill may differ.
+
+## Reading the reports
+
+One call to `reports()` does three things in order: the bars the feed holds (held orders are
+placed and filled at their open), the commands submitted since the last call, then the
+cancellations of the window end. The owner's discipline:
+
+1. Push the bars of one moment together, then read the reports, before anything else happens at
+   that moment. Never two bars of one symbol between two reads.
+2. Decide, admit and submit, then read the reports again.
+3. At the window end, submit the closing orders with `same_close`, close the feed and read once
+   more. No order is left open.
+
+A fill reported before an order's cancellation report is applied; one reported after it is
+reconciled, never applied. The published reason is the owner's when it requested the
+cancellation, and the gateway's otherwise.
+
+## Orders that wait for other orders
+
+An opening leg names the closing legs of its decision in `after`. At its own eligible bar it is
+placed only after each of them filled at that bar or earlier; otherwise it is cancelled with
+"dependency unfilled" and never fills at a later bar. An order waiting on another order is not
+placed yet and holds no share of the bar's participation budget.
+
+## Market data and the window end
+
+Bars and the window end are the bar plugin's construction inputs, not protocol methods, so a
+venue plugin implements the same protocol. The feed is an object the owner implements:
+
+| Member | Meaning |
+| --- | --- |
+| `fetch()` | the next waiting bar, or `None` when nothing is waiting |
+| `ended` | true once the owner closed the feed and every pushed bar was fetched |
+
+A bar carries `symbol`, `timestamp` (its close, the moment it becomes knowable), `trading_date`,
+`open`, `high`, `low`, `close`, `volume`, `limit_up` and `limit_down`. A fill report carries the
+bar's trading day back.
+
+## Discovery
+
+- Entry-point group: `joseph_trading_gw.gateways`. The entry-point name is the gateway id; the
+  object is a callable that takes the run's inputs and returns a `GatewayPlugin`.
+- The host opens a session with `joseph_trading_gw.open_session(name, **inputs)`. An unknown id
+  fails naming the installed ids. A duplicate entry-point name fails discovery.
+- Neither the host package nor an owner imports a plugin module; each carries a test that fails on
+  such an import.
+
+## Layering with the L2 snapshot simulator contract
+
+| Concern | Authority | Who implements it |
+| --- | --- | --- |
+| who owns orders; commands and reports; clocks; plugin discovery; placement | this contract | every gateway |
+| how an order is matched against a book or a bar; the vectors | [L2 snapshot simulator contract](../packages/joseph-trading-gw/contracts/l2-snapshot-simulator.md) | `gw-bar` passes the bar class; the tick kernel passes all |
+
+## What `gw-bar` 0.1.2 does
+
+- Price: the decision bar's close, or the next bar's open. Optional slippage, on binary floats.
+  Optional participation: at most `floor(volume × participation)` of a bar, shared by the orders
+  filling at it. A buy at or above the bar's upper price limit, or a sell at or below its lower
+  limit, does not fill.
+- A `same_close` command whose symbol has no bar at `as_of` is rejected with "no bar at as_of";
+  a `next_open` command is held and waits for its bar. An order that cannot fill at its bar is
+  cancelled with "no fill at the bar"; a partial fill is followed by a cancellation of the rest
+  with "participation".
+- A limit order fills only at or inside its limit on the slipped price. A limit order without a
+  price is rejected with "limit order without a price".
+- Identifiers: `"<order_id>_RECEIVED"`, `_PLACED`, `_FILL`, `_CANCEL`, `_REJECT`.
+- Not implemented: the `typical` price and resting limits.

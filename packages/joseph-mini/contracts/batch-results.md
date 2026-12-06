@@ -60,10 +60,10 @@ or PASSWORD is replaced by `[REDACTED]`.
 | `fills.parquet` | `trading_date`, `timestamp`, `fill_id`, `order_id`, `symbol`, `side`, `offset`, `fill_price`, `fill_quantity`, `fee` |
 | `positions.parquet` | `trading_date`, `symbol`, `direction`, `quantity`, `avg_price`, `margin` for positions after daily settlement |
 | `ledger.parquet` | `trading_date`, `timestamp`, `entry_id`, `entry_type`, signed `amount`, `balance_after`, nullable `source_id` and `symbol` |
-| `orders.parquet` (v2) | `trading_date`, `order_id`, nullable `decision_id`, `kind`, `symbol`, `side`, `offset`, `quantity`, `status`, `filled_quantity`, nullable `average_fill_price`, nullable `reason` |
+| `orders.parquet` (v2) | `trading_date`, `order_id`, nullable `decision_id`, `kind`, `symbol`, `side`, `offset`, `quantity`, `status`, `filled_quantity`, nullable `average_fill_price`, nullable `reason`, nullable `submitted_at`, nullable `filled_at`, nullable `placed_at` |
 | `decisions.parquet` (v2) | `trading_date`, `decision_id`, `timestamp`, `symbol`, `target_quantity`, nullable `weight`, nullable `payload` |
 | `allocations.parquet` (v2) | `trading_date`, `decision_id`, `requested_quantity`, nullable `admitted_quantity`, nullable `reason` |
-
+| `actions.parquet` (v2) | `trading_date`, `timestamp`, `order_id`, `decision_id`, `action`, `reason`, `required_margin`, `available_margin` |
 Parquet dates use `date32`. Timestamps are ISO 8601 strings preserving the input UTC offset when
 present. An offset-free timestamp carries the engine's local wall-clock time. Counts are integers.
 Quantities are fractional-capable lots. Prices are in the contract's quote units. Monetary values
@@ -92,6 +92,17 @@ recorded, so an unrecorded stage is distinguishable from a recorded empty one.
 after capital, fee and margin allocation and a reason when they differ; opportunities skipped by the
 session admission window carry no admitted quantity. A fill links to its order by `order_id`, an
 order to its decision by `decision_id`, and a decision to its allocation by `decision_id`.
+
+Orders travel through a trading gateway ([protocol](../../../contracts/trading-gateway-protocol.md)).
+The batch setting `gateway` names the gateway plugin, `gw-bar` when unset, and the run record
+names the attached one. An order row's `submitted_at` is the decision's `as_of`; `placed_at` is the
+time the gateway reports placing the order and is absent when it never placed it; a fill row's
+`timestamp` is the gateway's fill clock. Under `next_open` an order decided on a trading day's
+last bar is held by the gateway and filled at the next trading day's first bar on its
+decision-time admission. A cancelled order's reason is the owner's when it requested the
+cancellation, and otherwise the gateway's: `window end`, `no fill at the bar`, `participation` or
+`dependency unfilled`. `actions.parquet` holds one row for each waiting opening order cancelled by a risk re-check,
+including its required and available margin and the cancellation reason.
 
 ## Compatibility and failure
 
