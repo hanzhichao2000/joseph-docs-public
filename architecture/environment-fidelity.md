@@ -41,9 +41,9 @@ boundary.
 | Tier | Dynamics | Claim label |
 |---|---|---|
 | vector | precomputed features + vectorized evaluation; ideal fills | hypothesis_only |
-| day (bar fidelity) | mini day-engine: close / next-open / VWAP fills with volume limits | claim-grade with a qualified source |
+| day (bar fidelity) | the joseph-mini day-engine with fills from the bar gateway `gw-bar`: close and next-open | claim-grade with a qualified source |
 | tick | L2 snapshot simulator contract: shared liquidity budget, deterministic stream | claim-grade; private evidence |
-| live | mini live-engine and a gateway | live evidence |
+| live | a real venue through a venue adapter of `joseph-trading-gw`; none is planned | live evidence |
 
 Pilot is the playground: light, open-source tools, pinned revisions. Its results are hypotheses
 whatever engine it uses, and no engine-equivalence protocol exists between pilot and mini.
