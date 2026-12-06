@@ -79,7 +79,10 @@ day with no signals and no open positions still has a daily row with zero fills 
 the rejection or cancellation reason. A decision order has an ID of the form
 `target-<date>-<index>-<attempt>`; its `decision_id` is `<date>#<index>` and `kind` is `decision`.
 Engine forced closes at the end of the window have IDs starting with `backtest-finalize-`, `kind`
-`finalization` and no decision. Any other order has `kind` `other` and no decision.
+`finalization` and no decision. A position still open on the last replayed day is closed on the bar
+at that day's settlement time: a symbol with no bar at that time fails the run (`missing final
+bar`), as does a forced close that does not fill, and nothing is published. Any other order has
+`kind` `other` and no decision.
 
 `decisions.parquet` holds the records a strategy appends to its `decisions` attribute while it
 prepares replay days. A strategy that records decisions must record exactly one per opportunity of
