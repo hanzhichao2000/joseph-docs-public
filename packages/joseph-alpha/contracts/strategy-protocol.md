@@ -20,6 +20,12 @@ A strategy does not declare capital or commission settings: these belong to the 
 
 A strategy that records decisions must record exactly one for each target opportunity it hands to execution, in opportunity order for each date, including zero targets. Thus the record index equals the opportunity index, including opportunities later skipped by admission. Executors may verify that correspondence.
 
-## Data demands and preparation
+## Data demands and decisions
 
-Concrete strategies implement `demands(start, end)` to declare their dated data requirements and `prepare(start, end, events)` from admitted events. A weight strategy yields, per replay day, ordered `(timestamp, product, weight)` targets and records one decision per target. A direct-quantity strategy prepares replay days for execution. Money and execution inputs are not the strategy's. The base methods raise `NotImplementedError` naming the missing implementation. The concrete strategy supplies any executor- or data-access-specific types.
+Concrete strategies implement `demands(start, end)` to declare their dated data requirements. The concrete strategy supplies any executor- or data-access-specific types; money and execution inputs belong to the executor or portfolio account.
+
+A `WeightStrategy` declares a non-empty tuple of non-empty `products`, a non-empty `timezone`, and a non-empty `clock` identifying its decision schedule. `lookback_sessions` is a non-negative integer, defaults to zero, and declares the session lookback needed by the strategy; booleans are not accepted. It implements `decide(as_of, data)`, accepting both arguments positionally and returning an ordered sequence of `(product, weight)` pairs from the injected as-of data. It records one decision per target opportunity as described above.
+
+The inherited `build_targets(as_of, weights, context)` resolves each product to its effective contract and delegates quantity sizing to the injected allocation. A missing contract produces a target with a reason instead of a quantity. Subclasses cannot override `build_targets`. Existing weight strategies that implement only `prepare()` must migrate to `decide(as_of, data)` and declare `clock`; they are no longer compatible with `WeightStrategy`.
+
+Direct-quantity strategies continue to implement `prepare(start, end, events)` to prepare replay days from admitted events; their decision records carry quantities and contract symbols. The base `demands`, `decide`, and `prepare` methods raise `NotImplementedError` when called without an implementation.
