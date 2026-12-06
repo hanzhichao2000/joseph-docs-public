@@ -47,12 +47,20 @@ capital equally by the number of configured strategy instances, including direct
 
 A weight strategy declares `target_kind = "weights"`, a nonempty tuple of `products`, a valid
 `timezone`, `planning = "calendar"`, and a nonnegative integer `warmup_sessions`. It supplies the
-usual data demands and `session_admission`. After calendar planning and DAL admission,
-`prepare(start, end, events)` returns a mapping from replay date to ordered
-`(timestamp, product, weight)` targets. Dates must lie in the requested interval. The framework
+usual data demands and `session_admission`, a nonempty `clock` naming a capability in its own
+demands, and a nonnegative integer `lookback_sessions` (default zero, excluding booleans). It
+implements `decide(as_of, data)`, accepting both arguments positionally and returning ordered
+`(product, weight)` pairs. Mini invokes it at the admitted clock events. Strategies that only
+implement weight `prepare()` must migrate to `clock` and `decide`. The framework
 also declares `contract-day` demands for each product over warm-up and replay sessions and
 `contract-bars-5m` demands over replay sessions; calendar planning declares `trading_calendar`.
 Configure a source for each of these and any strategy-specific demands.
+
+The read-only `data.rows(capability)` view covers only capabilities the strategy demanded, for the
+current trading session and up to `lookback_sessions` earlier planned sessions. Rows require an
+explicit trading `day` and a timezone-aware `timestamp` no later than `as_of`. Contract-day rows
+require a timezone-aware `known_at` no later than `as_of`; when other rows declare `known_at` or
+field `availability`, the same cutoff applies, and fields not yet available are hidden.
 
 At each target's decision time, DAL Universe resolves the effective main contract using the
 configured rule, previous resolution and only contract-day rows and fields known by that time.

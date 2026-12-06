@@ -5,7 +5,8 @@ Generic trading core; single JO execution authority; no strategy-specific code.
 Mini is also a batch replay core. A batch configuration chooses plugins, data sources, strategy
 instances and a portfolio account with capital, commission and an allocation policy. Weight
 strategies express product weights and use portfolio sizing; direct-quantity strategies provide
-quantity targets themselves. See the
+quantity targets themselves. Weight strategies use a declared clock and `decide(as_of, data)`;
+direct-quantity strategies use `prepare`. See the
 [configuration and weight strategy contract](contracts/weight-strategies.md) and the
 [batch invocation and result contract](contracts/batch-results.md).
 

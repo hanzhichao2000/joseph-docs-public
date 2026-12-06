@@ -49,8 +49,11 @@ Provenance identifies the selected data independently of cache location.
 `run.json` records the effective configuration as a safe projection, `date_source`, the Python and
 package versions of the run, and one entry per strategy: `instance_id`, `klass`, its self-described
 `identity` when the strategy provides `describe()` (empty otherwise), the derived `sessions` and
-`warmup_dates`, the `planning` provenance and, for a weight strategy, `universe`, `allocation_context`
-and `universe_gaps`. `universe` has one record per weight target: `day`, per-day target `index`,
+`warmup_dates`, the `planning` provenance, `universe`, and `input_bounds`. For a weight strategy,
+`input_bounds` is `{"bounded": true, "clock": <capability>, "lookback_sessions": <count>}`;
+for a direct-quantity strategy it is `{"bounded": false}`. This describes Mini's retained input
+window and does not claim a bound on provider memory. `universe` has one record per weight target:
+`day`, per-day target `index`,
 `product`, the DAL universe `decision_id`, `version`, `status`, effective `contract`, `gaps`, and the
 rule's `name` and `version`. Its DAL decision ID is distinct from the trace decision ID (`<date>#<index>`).
 In the projection, a path outside the configuration's
@@ -122,8 +125,9 @@ including its required and available margin and the cancellation reason.
 
 ## Compatibility and failure
 
-The reader accepts complete `v1` and `v2` results. A `v1` result has the first four tables and no
-run metadata, orders, decisions or allocations; writers publish `v2`.
+The reader accepts complete `v1` and `v2` results, including older `v2` run metadata without
+`input_bounds`; absence does not establish that inputs were bounded. A `v1` result has the first
+four tables and no run metadata, orders, decisions or allocations; writers publish `v2`.
 
 Choose a new or empty directory for every run. A failed run can leave files in the reserved
 directory; its output is not marked complete and the reader requires the complete manifest and all
