@@ -2,6 +2,13 @@
 
 Generic trading core; single JO execution authority; no strategy-specific code.
 
+Mini is also a batch replay core. A batch configuration chooses plugins, data sources, strategy
+instances and a portfolio account with capital, commission and an allocation policy. Weight
+strategies express product weights and use portfolio sizing; direct-quantity strategies provide
+quantity targets themselves. See the
+[configuration and weight strategy contract](contracts/weight-strategies.md) and the
+[batch invocation and result contract](contracts/batch-results.md).
+
 Orders travel through a trading gateway, `joseph-trading-gw`
 ([protocol](../../contracts/trading-gateway-protocol.md)); the batch setting `gateway` names
 the plugin and defaults to the bar gateway `gw-bar`.
