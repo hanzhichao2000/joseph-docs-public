@@ -63,8 +63,10 @@ visible as a gap in the allocation table and the per-decision universe record.
 
 Direct-quantity strategies retain their existing protocol: `prepare` maps replay dates to callables
 that receive positions and return replay days containing quantity opportunities and settlement
-inputs. Their target quantities are not sized by the portfolio, though the account share and
-commission fund their replay. See [batch results](batch-results.md) for timing and trace details.
+inputs. Their target quantities are not sized by the portfolio; the batch binds each
+direct-quantity instance to its share of the account before planning
+([strategy account binding](strategy-binding.md)), and the account's commission funds its replay.
+See [batch results](batch-results.md) for timing and trace details.
 
 For a fixed sequence of weights, replaying with data after a decision time altered should leave the
 universe decision, allocation, submission and other history up to that time unchanged; later
