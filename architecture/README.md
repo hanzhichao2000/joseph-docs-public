@@ -16,8 +16,6 @@ submodule. Do not copy long documents here; write the contract down in a few lin
   through admission and delivered by the host, orders only in the OMS, execution algorithms and
   gateways as plugins around it, and the vocabulary the family uses for them.
 
-Two executable rules, enforced locally by the pre-push hook (the private dev CLI public-layer check)
-when the private dev CLI is installed; otherwise the hook warns and skips. CI does not run the public-layer or line-cap check:
-
-- every public markdown file is listed in `../public-layer.allow`;
-- no public markdown file exceeds 200 lines.
+Keep public Markdown allowlisted and within 200 lines. The
+[publication checks](../README.md#checks-before-publication) describe the local hook, public CI,
+and separate candidate review.
