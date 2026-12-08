@@ -142,6 +142,18 @@ bar's trading day back.
 | who owns orders; commands and reports; clocks; plugin discovery; placement | this contract | every gateway |
 | how an order is matched against a book or a bar; the vectors | [L2 snapshot simulator contract](../packages/joseph-trading-gw/contracts/l2-snapshot-simulator.md) | `gw-bar` passes the bar class; the tick kernel passes all |
 
+## Resting limit capability
+
+A gateway that supports resting limits accepts a priced `LIMIT` under its documented placement
+policy. An eligible order stays open after a zero or partial fill. The owner sends
+`session.cancel(order_id)` at its execution deadline, and the gateway cancels the remaining
+quantity once. The gateway does not schedule the deadline or submit a replacement. Closing the
+market data feed retains its separate window-end behavior. The capability adds no command or
+report fields. Market IOC and L2 limit IOC retain their existing semantics.
+
+See the [resting-limit session vector](../packages/joseph-trading-gw/contracts/l2-vector-bar-004.md#resting-limit-session-vector).
+The bar gateway described below does not support this capability.
+
 ## What `gw-bar` 0.1.2 does
 
 - Price: the decision bar's close, or the next bar's open. Optional slippage, on binary floats.

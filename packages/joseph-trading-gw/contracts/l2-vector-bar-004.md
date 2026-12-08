@@ -48,3 +48,26 @@ See [vector specification](l2-snapshot-simulator-vectors.md).
 Reading: the order is based on the 01:31 bar and is submitted at step 0, so A is 0. Under
 `next_open` it cannot fill at that bar; it fills at step 1 at the 01:32 bar's open, 100.30, which
 is at or below its 100.50 limit. The budget is `floor(8000 × 0.10) = 800`, so all 150 fill.
+
+## Resting-limit session vector
+
+`resting-limit-session-001` exercises a gateway that supports resting limits. It uses the
+public gateway session with one instrument, zero latency and full liquidity participation.
+All prices are inside the exchange limits. Submit one buy `LIMIT` for 150 at 10.50 with
+`next_open`. Use one book snapshot at the decision clock and two strictly later snapshots.
+
+| Step | Best ask | Expected reports |
+| --- | --- | --- |
+| Submit | — | One `received` |
+| Decision snapshot | 10.00 × 150 | No placement or fill |
+| First later snapshot | 10.00 × 60 | One `placed`, one `fill` for 60 at 10.00, no cancellation |
+| Final snapshot, no cancellation requested | 10.30 × 150 | One `fill` for the remaining 90 at 10.30, no second placement |
+| Final snapshot, owner cancels beforehand | 10.30 × 150 | The cancellation yields one `cancel`. The snapshot produces no further fill |
+
+Run the last two rows as separate continuations of the same prefix. In the cancellation
+continuation, the earlier fill remains valid and repeating the request produces no second
+cancellation. In a zero-fill variation, set the first later ask above 10.50. The order is
+placed with no fill or cancellation and is still eligible for the final snapshot.
+
+The original bar-004 vector above remains the limit IOC example. This session vector specifies
+report and cancellation behavior for the resting-limit capability.
