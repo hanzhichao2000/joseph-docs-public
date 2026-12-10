@@ -25,12 +25,12 @@ The planned command's `as_of` is the decision's information clock: the latest mo
 submitter had seen. `context.data.as_of` is the cutoff of the view supplied by the caller for
 that decision. The seam does not check that the two clocks are equal.
 
-The sink holds all emissions until `on_order` returns. The host admits exactly one `ChildOrder`
+The sink holds all emissions until `on_order` returns. The sink admits exactly one `ChildOrder`
 identical to the planned command in type and value of every field, including its clock
 representation and waits (`after`), and refuses any other result. Numbers must be finite and
 `after` must be a tuple of strings. On refusal `ExecutionRefused` fails the run and nothing for
-that planned order is submitted. On success the host calls the owner's `submit` with the original
-command, preserving its identifier. An algorithm exception also prevents submission.
+that planned order is submitted. On success the seam calls the order owner's `submit` with the
+original command, preserving its identifier. An algorithm exception also prevents submission.
 
 ## Capabilities and errors
 
