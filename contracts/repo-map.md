@@ -1,14 +1,15 @@
 # Package map (target)
 
-Ten packages by runtime role. The frozen monolith is the transitional source of extraction; once dismantled it is archived together with its frozen research.
+Eleven packages by runtime role. The frozen monolith is the transitional source of extraction; once dismantled it is archived together with its frozen research.
 
 | Package | Visibility | Role | Delegates to |
 |---|---|---|---|
 | joseph-api | public | shared data model and API: Instrument/Future/Option/Exchange, bar/tick/settlement/margin/fee DTOs, revision record DTOs | nothing (bottom of the DAG) |
 | joseph-dal (host + plugins) | public | data boundary, capabilities, preflight, revisions | cnequity, akshare, vn.py (sources); the private vendor provider |
 | joseph-alpha (host + alpha-lite) | public | factor/model/strategy definitions, batch and incremental backends | the private accelerated backend |
-| joseph-mini | public | generic trading core: runtime, portfolio, account, OMS, hard-risk, day-engine; no strategy-specific code | joseph-trading-gw for order transport and fills; single JO execution authority |
+| joseph-mini | public | generic trading core: runtime, portfolio, account, OMS, hard-risk, day-engine; no strategy-specific code | joseph-exec for the execution seam; joseph-trading-gw for order transport and fills; single JO execution authority |
 | joseph-pilot | public | experiment layer on open-source packages only (pluggable engines, notebooks); example and textbook strategy replications with a cited `SOURCE.md`; never a proprietary strategy | open-source engines; unrelated to the trading core |
+| joseph-exec (host + immediate) | public | execution seam: host and reference algorithm `immediate`; the order owner calls the host, never an algorithm plugin | joseph-api only |
 | joseph-trading-gw (host + gw-bar) | public | trading gateway: the session the order owner calls, the plugin protocol, entry-point discovery; `gw-bar` fills from bars and holds a `next_open` order across a session boundary | joseph-api only; venue adapters are plugins (undecided) |
 | the private tick kernel | private | tick simulator kernel | implements the public trading gateway protocol as a plugin; passes the L2 snapshot simulator contract's vectors |
 | the private accelerated backend | private | accelerated alpha backend | implements alpha's public backend protocol |
@@ -21,7 +22,7 @@ Conventions:
   Public repositories may carry only example strategies and replications of published strategies
   with their published parameters and a cited source.
 
-- `joseph-api` imports nothing from other joseph packages; every package (dal, alpha, pilot, mini, trading-gw and the private backends) may import it. The DAL interface and preflight live in joseph-dal; the trading gateway protocol lives in joseph-trading-gw; canonical order commands and execution reports live in joseph-api; factor definitions live in joseph-alpha.
+- `joseph-api` imports nothing from other joseph packages; every package (dal, alpha, pilot, mini, exec, trading-gw and the private backends) may import it. The DAL interface and preflight live in joseph-dal; the trading gateway protocol lives in joseph-trading-gw; canonical order commands and execution reports live in joseph-api; factor definitions live in joseph-alpha.
 
 - `-native` = private repository implementing a public host contract, admitted only after passing
   the host's public equivalence vectors (exact for discrete outputs, declared tolerance for floats).

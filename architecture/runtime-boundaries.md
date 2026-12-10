@@ -9,8 +9,8 @@ mini, exec, gw, native). Companion contracts: [provider protocol](../contracts/p
 
 Two words carry the execution side; older names are retired so that one word never means two things.
 
-- **execution** — an execution algorithm: turns a target into child orders over time (immediate,
-  TWAP, VWAP). Package family `joseph-exec`. Not "executor".
+- **execution** — an execution algorithm: receives one planned order for a target's leg; the
+  order owner keeps the plan of the target's legs. Package family `joseph-exec`. Not "executor".
 - **gw** — a trading gateway: turns order commands into execution reports (bar fills, tick fills, a
   venue). Package family `joseph-trading-gw`. Not "simulator contract" in the transport sense
   or "live engine". An internal fill seam, such as Mini used before 0.5.0, is not a gateway.
@@ -31,16 +31,17 @@ Two words carry the execution side; older names are retired so that one word nev
   builder and to the day loop. A strategy reads an as-of view bounded by its decision time; the
   day loop receives the inputs of the day it is asked to run. Neither queries a store for more.
 - **Orders exist only in the OMS, and the OMS talks to hosts, not plugins.** An execution algorithm
-  hands child orders to the sink `joseph-exec` provides, which forwards to the OMS; the OMS admits
-  them and is the only caller of the `joseph-trading-gw` session, which dispatches to the attached plugin
+  hands child orders to the sink `joseph-exec` provides. The sink holds emissions until the
+  algorithm returns and admits one child identical to the planned order, refusing any other before
+  anything is submitted. The OMS is the only caller of the `joseph-trading-gw` session, which dispatches to the attached plugin
   and returns checked reports. A plugin never sees the OMS, the host or Mini.
 - **Nobody knows the gateway.** Neither the host nor an algorithm branches on bar, tick or live;
   `joseph-trading-gw` attaches the configured plugin and the OMS sees one session either way. Which plugin
   is attached is host configuration recorded with the run.
 - **One decision function, one cutoff.** Weights are decided at a decision time from the as-of view,
   targets are built at the same time with the same cutoff, and an algorithm sees the same view.
-  Data known later is invisible; altering it leaves every earlier decision, order and fill
-  byte-identical.
+  Altering data after a decision time leaves decisions made and child orders emitted at or before
+  it identical; a later placement, fill or cancellation may differ.
 - **Account management is one implementation.** Positions, ledger, accounting, margin and settlement
   have no plugin seam; their variation lives in parameters (margin basis, fee schedules) admitted
   through DAL and handed to the host per day.
@@ -80,7 +81,10 @@ session boundary when the day has no next bar, and cancelled with a stated reaso
 ## Status
 
 These are invariants of the target form. `joseph-trading-gw` is released with its bar gateway and
-Mini's 0.5.0 release runs its orders through it; strategies still receive a whole window of admitted
-events rather than an as-of view, and the execution package is planned. Each package's documentation states what its
+Mini's 0.5.0 release runs its orders through it; weight strategies decide from a bounded as-of
+view, while direct-quantity strategies still receive a whole window of admitted events. The
+execution seam package exists, and Mini's weight path hands each planned decision order to it,
+with `immediate` as the reference algorithm.
+Each package's documentation states what its
 current release supports; a component that does not yet satisfy a boundary is named there, not
 assumed.
