@@ -6,12 +6,13 @@ The execution seam mediates between the order owner and an execution algorithm. 
 
 ## Two layers
 
-The order owner calls `Execution.execute`; the seam package drives the attached algorithm and
-provides its sink. The host discovers an algorithm by entry point and imports no algorithm plugin.
+The order owner — the host that plans orders, admits them and owns them — calls
+`Execution.execute`; the seam package discovers an algorithm by entry point, drives it and
+provides its sink. The host imports no algorithm plugin.
 The algorithm implements `on_order(order, context)` and receives one planned order, the
 information available in the decision's as-of view (`context.data`), and the sink
-(`context.sink`). It never receives positions, balances, margin, the order owner, the host or a
-gateway. No market event is pushed to an algorithm yet.
+(`context.sink`). It never receives positions, balances, margin, the order owner or a gateway.
+No market event is pushed to an algorithm yet.
 
 ## Orders and sink
 
@@ -25,9 +26,9 @@ The planned command's `as_of` is the decision's information clock: the latest mo
 submitter had seen. `context.data.as_of` is the cutoff of the view supplied by the caller for
 that decision. The seam does not check that the two clocks are equal.
 
-The sink holds all emissions until `on_order` returns. The sink admits exactly one `ChildOrder`
-identical to the planned command in type and value of every field, including its clock
-representation and waits (`after`), and refuses any other result. Numbers must be finite and
+The sink holds all emissions until `on_order` returns. The seam then admits exactly one
+`ChildOrder` identical to the planned command in type and value of every field, including its
+clock representation and waits (`after`), and refuses any other result. Numbers must be finite and
 `after` must be a tuple of strings. On refusal `ExecutionRefused` fails the run and nothing for
 that planned order is submitted. On success the seam calls the order owner's `submit` with the
 original command, preserving its identifier. An algorithm exception also prevents submission.
