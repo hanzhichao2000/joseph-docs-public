@@ -8,8 +8,12 @@ has either `child_orders` (submitted order commands, including their identifiers
 substring. Each digest is the lowercase SHA-256 hex digest of the RFC 8785 canonical JSON
 encoding of that case's `input`, not the entire case.
 
-`joseph_exec.vectors.run_vectors(path, name)` verifies the schema, algorithm id, nonempty cases,
-unique names and input digests. For each case it constructs the planned order and view, opens the
+First save the JSON content of the published Markdown record byte for byte as
+`immediate-001.json` (without the Markdown fence). Then call
+`joseph_exec.vectors.run_vectors(Path("immediate-001.json"), "immediate")`, importing `Path`
+from `pathlib`. The runner verifies the schema, algorithm id, nonempty cases, unique names and
+input digests. Digests are computed from canonicalized parsed inputs, so equivalent JSON formatting
+does not change them. For each case it constructs the planned order and view, opens the
 named algorithm and runs it through the host. It compares submitted commands to `child_orders`, or
 requires an `ExecutionRefused` message containing the expected substring. Other execution errors
 fail the case. It returns the passing case names as `VectorResult` objects.

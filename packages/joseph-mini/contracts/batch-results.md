@@ -113,8 +113,8 @@ an order to its decision by `decision_id`, and a decision to its allocation by `
 Orders travel through a trading gateway ([protocol](../../../contracts/trading-gateway-protocol.md)).
 The batch setting `gateway` names the gateway plugin, `gw-bar` when unset, and the run record
 names the attached one. The typed configuration's `execution` field names an execution algorithm
-by its registered id; when none is named it uses `immediate`. An unknown id fails before data
-access, and the run record's configuration carries the field. An order row's `submitted_at` is the decision's `as_of`; `placed_at` is the
+by its registered id; when none is named it uses `immediate`. An unknown id fails at configuration
+load, and the run record's configuration carries the field. An order row's `submitted_at` is the decision's `as_of`; `placed_at` is the
 time the gateway reports placing the order and is absent when it never placed it; a fill row's
 `timestamp` is the gateway's fill clock. Under `next_open` an order decided on a trading day's
 last bar is held by the gateway and filled at the next trading day's first bar on its

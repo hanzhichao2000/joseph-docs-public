@@ -14,7 +14,7 @@ Orders travel through a trading gateway, `joseph-trading-gw`
 ([protocol](../../contracts/trading-gateway-protocol.md)); the batch setting `gateway` names
 the plugin and defaults to the bar gateway `gw-bar`. The typed configuration's `execution` field
 names an execution algorithm by its registered id; when none is named it uses `immediate`.
-An unknown id fails before data access, and the run record's configuration carries the field.
+An unknown id fails at configuration load, and the run record's configuration carries the field.
 
 Public package. Private material lives in the private docs repository under the same path.
 
