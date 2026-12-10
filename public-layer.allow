@@ -46,6 +46,11 @@ packages/joseph-pilot/contracts/README.md
 contracts/data-model.md
 contracts/provider-protocol.md
 contracts/trading-gateway-protocol.md
+contracts/execution-seam-protocol.md
+packages/joseph-exec/README.md
+packages/joseph-exec/contracts/README.md
+packages/joseph-exec/contracts/execution-vectors.md
+packages/joseph-exec/contracts/immediate-001.md
 contracts/runtime-conventions.md
 contributing/README.md
 templates/tutorial.md
