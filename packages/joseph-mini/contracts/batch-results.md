@@ -52,10 +52,16 @@ package versions of the run, and one entry per strategy: `instance_id`, `klass`,
 `warmup_dates`, the `planning` provenance, `universe`, and `input_bounds`. For a weight strategy,
 `input_bounds` is `{"bounded": true, "clock": <capability>, "lookback_sessions": <count>}`;
 for a direct-quantity strategy it is `{"bounded": false}`. This describes Mini's retained input
-window and does not claim a bound on provider memory. `universe` has one record per weight target:
-`day`, per-day target `index`,
-`product`, the DAL universe `decision_id`, `version`, `status`, effective `contract`, `gaps`, and the
-rule's `name` and `version`. Its DAL decision ID is distinct from the trace decision ID (`<date>#<index>`).
+window and does not claim a bound on provider memory. On a null selection day, `universe` has one
+record regardless of target count and no weight targets are built; on a resolved day, it has one
+record per weight target that reaches target building; a target whose resolved contract has no bar
+at decision time goes to allocation gaps without a record, and decisions without weights produce
+none. Each record contains `day`, per-day target `index`, `product`, null `decision_id` and
+`version`, `status` (`resolved` or `null`), `contract` (normally selected or fixed; null on a null
+day or when the product has no effective mapping, followed by an allocation gap in the latter case),
+empty `gaps`, `rule` (selection `name` and
+`version`), and `receipt` (plugin, rule, selector, instance, filters, input identities, day,
+previous day, cutoff and plugin version); `rule` and `receipt` are null for a fixed contract.
 In the projection, a path outside the configuration's
 base directory is reduced to its file name and the value of any key containing TOKEN, KEY, SECRET
 or PASSWORD is replaced by `[REDACTED]`.
