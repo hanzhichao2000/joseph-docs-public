@@ -82,7 +82,8 @@ session boundary when the day has no next bar, and cancelled with a stated reaso
 
 These are invariants of the target form. `joseph-trading-gw` is released with its bar gateway and
 Mini's 0.5.0 release runs its orders through it; strategies still receive a whole window of admitted
-events rather than an as-of view. The execution seam package exists; Mini's integration is in progress.
+events rather than an as-of view. The execution seam package exists, and Mini's weight path hands
+each planned decision order to it, with `immediate` as the reference algorithm.
 Each package's documentation states what its
 current release supports; a component that does not yet satisfy a boundary is named there, not
 assumed.
