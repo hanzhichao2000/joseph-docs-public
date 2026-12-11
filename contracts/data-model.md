@@ -92,6 +92,9 @@ Serialization is JSON with sorted keys; a round-trip is byte-identical; unknown 
 | | `timing` | `same_close` \| `next_open` | when the gateway places the order |
 | | `as_of` | datetime | the information clock of the decision |
 | | `after` | tuple of str | orders that must fill first; empty by default |
+| `LogicalOrder` | `OrderCommand` fields + `decision_id`, `leg` | str, int | the command a decision wants done for one leg; `leg` is its place among that decision's orders |
+| `PhysicalOrder` | `OrderCommand` fields + `order_id`, `logical_order_id`, `deadline` | str, str or absent, datetime or absent | the order that reaches the venue; `order_id` is its own identifier, `logical_order_id` links the logical order when one exists, and `deadline` is absent when the algorithm gave none |
+| `OrderBookSnapshot` | `positions`, `margins` | tuple of `OrderBookPosition`, tuple of `OrderBookMargin` | read-only owner projection; per contract current/estimated long and short position, per account current and maximum margin; missing numeric values are NaN |
 | `ExecutionReport` | `report_id`, `order_id`, `gateway_id` | str | |
 | | `kind` | `received`, `placed`, `fill`, `reject`, `cancel` | |
 | | `venue_clock` | datetime | the gateway's clock |
