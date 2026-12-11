@@ -101,6 +101,6 @@ Serialization is JSON with sorted keys; a round-trip is byte-identical; unknown 
 | | `reason` | str or absent | |
 | | `price`, `quantity`, `trading_day` | float, float, date | together on a `fill` and all positive; absent otherwise |
 
-Both are frozen and reject unknown fields; a JSON round-trip is exact. `joseph_api.venue` holds the
+These DTOs are frozen and reject unknown fields; a JSON round-trip is exact. `joseph_api.venue` holds the
 former monolith's provider observations and recovery queries; they are not the gateway's report.
 See the [trading gateway protocol](trading-gateway-protocol.md).
