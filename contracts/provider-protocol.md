@@ -90,6 +90,11 @@ no caller-supplied trusted pin or trust callback.
 
 The manifest records the ordered revisions, their applicable scopes, revision IDs, content hashes
 and corresponding file hashes, so validated replay reconstructs the same sequence and scopes.
+Callers supplying a durable `work_dir` receive crash-safe atomic manifest persistence (`fsync`) by
+default (`persist_manifest=True`). Callers whose `work_dir` is an ephemeral in-process staging
+directory may pass `persist_manifest=False` to skip temporary manifest writes and `fsync` while
+retaining identical in-memory `PreflightResult` manifests, failure attachments, and managed-cache
+verification guarantees.
 Opt-in automatic cache discovery uses the provider's closed-week boundary and compatibility
 callback to select demanded cells. The provider is responsible for a reliable boundary and for
 checking value-affecting semantics such as fields, adjustment, point-in-time/as-of and trading

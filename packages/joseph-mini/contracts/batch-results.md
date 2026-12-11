@@ -25,20 +25,27 @@ supply the interval or the warm-up fails before data demands with the missing da
 
 Read a result with `joseph_mini.batch_results.read_results(Path("output"))`. The reader verifies
 the complete manifest and loads each instance's JSON summary and tables. The returned
-`PublishedBatch` includes `manifest`, `instances` and, for format `v2`, `run`. Look up an instance
-by its ID and access its `summary` or `tables` using the file stem, such as
-`instances["strategy-1"].tables["fills"]`.
+`PublishedBatch` includes `manifest`, `instances` and, for formats `v2` and `v3`, `run`. Look up an
+instance by its ID and access its `summary` or `tables` using the file stem, such as
+`instances["strategy-1"].tables["fills"]`. For `v3` manifests, call
+`joseph_mini.batch_results.resolve_manifest_receipts(batch.manifest)` to obtain a resolved view in
+which every `receipt_ref` is expanded to its inline `receipt` payload.
 
 ## Manifest
 
 `manifest.json` is published after the required files have been written. It reports
-`format_version` (`v1` or `v2`), `status: "complete"`, the effective inclusive `start` and `end`
-dates, and an ordered `instances` list. A `v2` manifest also records `date_source` (`cli` or
-`config`) and `run: "run.json"`. Each instance entry records `instance_id`, registered `klass`,
-`decision_timing`, `look_ahead_sensitive`, `provenance` and a `files` mapping relative to the
-manifest; a `v2` entry also records `decisions_recorded`. IDs follow configuration order. Two
-instances of the same class have different IDs. A `same_close` decision uses the same close for
-signal and execution and is marked look-ahead-sensitive.
+`format_version` (`v1`, `v2` or `v3`), `status: "complete"`, the effective inclusive `start` and
+`end` dates, and an ordered `instances` list. `v2` and `v3` manifests also record `date_source`
+(`cli` or `config`) and `run: "run.json"`. Each instance entry records `instance_id`, registered
+`klass`, `decision_timing`, `look_ahead_sensitive`, `provenance` and a `files` mapping relative to
+the manifest; `v2` and `v3` entries also record `decisions_recorded`. IDs follow configuration
+order. Two instances of the same class have different IDs. A `same_close` decision uses the same
+close for signal and execution and is marked look-ahead-sensitive.
+
+A `v3` manifest adds a top-level `receipts` object mapping canonical receipt keys to admitted
+revision receipt documents. Provenance entries replace repeated inline `receipt` objects with
+`receipt_ref` referencing top-level `receipts`; every `receipt_ref` must resolve to an entry in
+`receipts`. `v1` and `v2` manifests forbid top-level `receipts` and `receipt_ref`.
 
 Provenance records the actual DAL capability and provider used for each demand, planning demands
 first. Each revision includes its source, revision ID, content digest and covered data cells.
@@ -127,9 +134,11 @@ including its required and available margin and the cancellation reason.
 
 ## Compatibility and failure
 
-The reader accepts complete `v1` and `v2` results, including older `v2` run metadata without
+The reader accepts complete `v1`, `v2` and `v3` results, including older `v2` run metadata without
 `input_bounds`; absence does not establish that inputs were bounded. A `v1` result has the first
-four tables and no run metadata, orders, decisions or allocations; writers publish `v2`.
+four tables and no run metadata, orders, decisions or allocations. Traced writers publish `v3`
+with deduplicated `receipts` and `receipt_ref`, while readers reject dangling `receipt_ref` keys or
+malformed `receipts` tables.
 
 Choose a new or empty directory for every run. A failed run can leave files in the reserved
 directory; its output is not marked complete and the reader requires the complete manifest and all
