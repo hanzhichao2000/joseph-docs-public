@@ -58,6 +58,32 @@ deadline cancellation triggers `delta` at most once for the released remainder; 
 confirmation reduce it. Any unreplaced or risk-refused remainder is abandoned once and never
 reused. A pending wakeup keeps a logical order active even with no physical orders in flight.
 
+## Direct-quantity batch account binding
+
+An external owner that supports direct-quantity `joseph batch` replay declares
+`batch_features = ("direct-quantity",)` on both its discovered factory and created instance. The
+tuple cannot contain duplicates or other batch feature names. This additive declaration is separate
+from `features`, so an older host can still validate existing order capabilities. The owner
+implements `bind_batch_account(view)` and `unbind_batch_account()`; the declaration does not admit
+weight strategies, target resizing, tick replay, or live trading.
+
+The read-only view returns `snapshot(at)`, where `at` is the operation clock. The snapshot contains
+`cash_balance`, a tuple of held `positions`, and an `economics` mapping keyed by contract symbol.
+Each position carries `symbol`, `long_quantity`, and `short_quantity`. Each economics record carries
+`multiplier`, `margin_rate`, `opening_fee_rate`, and `opening_fee_fixed_per_lot`. Cash and position
+quantities are finite and nonnegative; multipliers are finite and positive; margin rates are in
+`[0, 1]`; fee inputs are finite and nonnegative. Every held or submitted contract must have its
+required economics. Missing or invalid values fail closed rather than selecting standalone defaults.
+
+The owner refreshes this projection before logical or physical admission and before each step. Cash
+and positions can change between calls, and different contracts retain their own margin and fee
+inputs. The view exposes no mutable ledger, accounting, order, gateway, algorithm, or market-data
+object. Mini remains authoritative for fill accounting, ledger entries, and settlement; the owner
+remains authoritative for orders, reservations, available-to-close, and risk. Cleanup unbinds the
+view even when binding or replay fails, and the existing checkpoint restores owner state after a
+failed replay day. Unbinding restores the owner's standalone account policy for later standalone
+operations.
+
 ## Discovery and imports
 
 Owners register in `joseph_oms.owners`; use `discover_order_owners()` to discover factories and
