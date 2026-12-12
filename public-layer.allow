@@ -47,6 +47,7 @@ contracts/data-model.md
 contracts/provider-protocol.md
 contracts/trading-gateway-protocol.md
 contracts/execution-seam-protocol.md
+contracts/order-owner-protocol.md
 packages/joseph-exec/README.md
 packages/joseph-exec/contracts/README.md
 packages/joseph-exec/contracts/execution-vectors.md

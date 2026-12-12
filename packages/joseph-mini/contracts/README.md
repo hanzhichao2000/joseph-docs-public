@@ -2,6 +2,8 @@
 
 Short, field-level, at most 200 lines each.
 
+- [Order owner protocol](../../../contracts/order-owner-protocol.md): `joseph_mini.oms` owner
+  protocol, six quantities, discovery (`joseph_oms.owners`), import guards and admission vectors
 - [Batch invocation and result format](batch-results.md)
 - [Batch configuration and weight strategies](weight-strategies.md)
 - [Strategy account binding](strategy-binding.md): which strategies the batch binds to their
