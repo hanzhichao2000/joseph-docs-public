@@ -36,8 +36,8 @@ Two words carry the execution side; older names are retired so that one word nev
   order owner is attached per run; the host hands it logical orders and injects the planning port
   (`joseph-exec`) and the checked gateway session (`joseph-trading-gw`). The owner asks the
   planning port for physical orders, admits them against held positions, reservations and risk, and
-  is the only caller of the checked gateway session. A plugin never sees the owner, the host or
-  Mini; an owner plugin imports neither algorithm nor gateway plugins.
+  is the only caller of the checked gateway session. An algorithm or gateway plugin never sees the
+  owner, the host or Mini; an owner plugin imports neither algorithm nor gateway plugins.
 - **Nobody knows the gateway.** Neither the host nor an algorithm branches on bar, tick or live;
   `joseph-trading-gw` attaches the configured plugin and the owner sees one session either way.
   Which plugin and owner are attached is host configuration recorded with the run, checked for
@@ -92,8 +92,8 @@ view, while direct-quantity strategies still receive a whole window of admitted 
 execution seam package (`joseph-exec`) provides both legacy `execute` and the compatible `plan`
 port with child/parent identifiers and algorithm features (`immediate` declares
 `single-physical`). The order owner contract submodule (`joseph_mini.oms`) and its RFC 8785/SHA-256
-admission vectors are landed in `joseph-mini`; attaching the reference owner behind the contract
-follows in the next phase. See the [order owner protocol](../contracts/order-owner-protocol.md).
+admission vectors are present in `joseph-mini`; Mini's day loop is not yet attached behind that
+contract. See the [order owner protocol](../contracts/order-owner-protocol.md).
 Each package's documentation states what its
 current release supports; a component that does not yet satisfy a boundary is named there, not
 assumed.
