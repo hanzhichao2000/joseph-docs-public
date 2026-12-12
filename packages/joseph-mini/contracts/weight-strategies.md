@@ -8,10 +8,11 @@ on the command line. The portfolio contains exactly one account with nonnegative
 a `commission` schedule (`rate` and `fixed_per_lot`, both defaulting to zero), and an optional
 `kind` (`virtual`, the default, or `physical`). Its allocation policy is `equal_notional`.
 
-A weight strategy also requires `universe.rule`, with a rule `name`, `version`, and `metric`
-(`open_interest` or `volume`). Optional rule parameters include `min_open_interest`, `min_volume`,
-`min_days_before_expiry`, and `ratio`. `universe.initial` optionally maps each product to its
-initial main contract when earlier history is unavailable; it defaults to an empty mapping.
+A weight strategy names a `primary_instrument`: a fixed contract or a selector ending in `%1`,
+`@1`, `$1`, or `*1`. A selector requires an activated DAL Universe filter plugin. When `universe`
+is declared, `plugins` must list at least one plugin, and `filters` may configure only activated
+plugins. The futures filter optionally accepts `min_volume`, `min_open_interest`, and
+`min_days_before_expiry`.
 
 The following illustrates the configuration shape. The plugin, class and provider names are
 placeholders; configure actual registered plugins and sources for the strategy's own demands too.
@@ -26,16 +27,19 @@ portfolio:
       commission: {rate: 0.0001, fixed_per_lot: 0}
   allocation: equal_notional
 universe:
-  rule: {name: main, version: '1', metric: open_interest}
-  initial: {PRODUCT: CONTRACT}
+  plugins: [futures]
+  filters:
+    futures: {min_volume: 100, min_open_interest: 100, min_days_before_expiry: 5}
 strategies:
   - klass: ExampleWeights
-    params: {products: [PRODUCT], weight: 0.6}
+    params: {primary_instrument: 'CFFEX.IF*1', weight: 0.6}
 dal:
   sources:
     trading_calendar: [example]
     contract-bars-5m: [example]
     contract-day: [example]
+    contract-catalog: [example]
+    contract-observation: [example]
 ```
 
 A strategy entry supplies `klass` and optional `params`, not money. Parameters declaring capital,
@@ -62,12 +66,17 @@ explicit trading `day` and a timezone-aware `timestamp` no later than `as_of`. C
 require a timezone-aware `known_at` no later than `as_of`; when other rows declare `known_at` or
 field `availability`, the same cutoff applies, and fields not yet available are hidden.
 
-At each target's decision time, DAL Universe resolves the effective main contract using the
-configured rule, previous resolution and only contract-day rows and fields known by that time.
-The framework sizes a target as `share * weight / (close * multiplier)`, retaining the previous
-quantity for a product while its contract and weight are unchanged. Allocation then admits the
-quantity subject to engine constraints. If no effective main contract exists, the decision remains
-visible as a gap in the allocation table and the per-decision universe record.
+Before any of a replay day's targets are built, Mini fixes that day's selection. For a selector,
+an activated DAL Universe filter plugin determines one selection per replay day and strategy instance, from the
+previous session's admitted contract catalog and the observations its selector needs, each field with its availability clock,
+at a cutoff no later than any of that day's decision times; a fixed primary instrument is used as is
+and needs no plugin. A target decided that day uses that snapshot and cannot precede its cutoff.
+The framework sizes a target as `share * weight / (close * multiplier)`,
+retaining the previous quantity for a product while its contract and weight are unchanged. Allocation then admits the
+quantity subject to engine constraints. A null selection produces a null universe record and no
+weight targets are built for that day. A target whose resolved contract has no bar at its decision
+time, or whose built target carries no contract, is visible as a gap in the allocation table; a built
+target that names a contract without a quantity is an error.
 
 Direct-quantity strategies retain their existing protocol: `prepare` maps replay dates to callables
 that receive positions and return replay days containing quantity opportunities and settlement
