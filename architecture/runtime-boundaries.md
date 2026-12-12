@@ -92,8 +92,9 @@ view, while direct-quantity strategies still receive a whole window of admitted 
 execution seam package (`joseph-exec`) provides both legacy `execute` and the compatible `plan`
 port with child/parent identifiers and algorithm features (`immediate` declares
 `single-physical`). The order owner contract submodule (`joseph_mini.oms`) and its RFC 8785/SHA-256
-admission vectors are present in `joseph-mini`; Mini's day loop is not yet attached behind that
-contract. See the [order owner protocol](../contracts/order-owner-protocol.md).
+admission vectors are present in `joseph-mini`, and Mini's day loop now runs behind that contract
+through the registered `mini-reference` owner (`order_owner` configuration defaults to
+`mini-reference`). See the [order owner protocol](../contracts/order-owner-protocol.md).
 Each package's documentation states what its
 current release supports; a component that does not yet satisfy a boundary is named there, not
 assumed.
