@@ -14,8 +14,10 @@ specifics, public provider interfaces, fixtures and tooling. Everything else is 
 
 ## Approval
 
-Every public pull request is approved by a private-project lead before merge. CI (allowlist, line
-cap, keyword scan, tests) is necessary, not sufficient.
+Every public pull request is approved by a private-project lead before merge. For this repository,
+[the publication checks](../README.md#checks-before-publication) distinguish local pre-push checks,
+public CI, and private review of the exact candidate. For a code repository, also run its own tests
+and CI checks.
 
 ## What happens to a violation
 

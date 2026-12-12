@@ -1,69 +1,49 @@
 # joseph-docs-public
 
-> Status (2026-11-27): this repository is **public**. Its public-layer rules (allowlist, 200-line cap,
-> keyword scan) keep growth explicit; private material lives in the private docs repository.
+Public architecture, cross-repository contracts, and shared agent rules for the joseph-* package
+family. Public claims stand on public layers only.
 
-Public architecture authority, cross-repository contracts and shared agent rules for the
-joseph-* package family.
+## Start here
 
-- Public packages mount this repository as a submodule at `docs/` and keep a thin `AGENTS.md`.
-  Generation from `rules/` is planned but not wired; current package files are maintained manually.
-  There is no prose documentation inside code repositories.
-- The private docs repository pins this repository as a submodule at `public/` and holds only the
-  internal delta (vendor, research and control-plane material). Public claims stand on public
-  layers only.
-
-Status: scaffold created 2026-11-26. Content lands under the `extract-joseph-docs` change (L1).
-
-## Layout (target)
-
-```
-architecture/   principles, invariants, platform boundary profile, package map
-contracts/      revision and receipt format, intent contract, engine-equivalence protocol,
-                claim labels, data-source qualification
-guides/         install, quickstart, testing thresholds, how to add a strategy or a source
-rules/          shared-public agent rules; repos/<package>/local.md per package
-```
-
-## Strategy research
-
-The [regular strategy workspace contract](contracts/regular-strategy-workspace.md) defines the target
-form for configuration, data admission, execution trace and business notebook delivery. Pilot
-exploration remains outside that contract.
+| If you need | Read |
+|---|---|
+| Architecture principles and runtime boundaries | [Architecture](architecture/README.md) |
+| Package roles and dependency rules | [Package map](contracts/repo-map.md) · [Dependency direction](contracts/dependency-direction.md) |
+| Data models and source integration | [Data model](contracts/data-model.md) · [Provider protocol](contracts/provider-protocol.md) |
+| Strategy configuration, data admission, execution trace, and notebook delivery | [Regular strategy workspace](contracts/regular-strategy-workspace.md) (Pilot exploration is outside this contract) |
+| Package documentation | [API](packages/joseph-api/README.md) · [DAL](packages/joseph-dal/README.md) · [Alpha](packages/joseph-alpha/README.md) · [Mini](packages/joseph-mini/README.md) · [Pilot](packages/joseph-pilot/README.md) · [Trading gateway](packages/joseph-trading-gw/README.md) |
+| Shared agent rules and contribution requirements | [Shared rules](rules/shared-public.md) · [Contributing](contributing/README.md) |
 
 ## For consumers
+
+If your code checkout mounts this repository at `docs/`, read the pinned version there. Otherwise,
+follow your package's README to the documentation matching the checkout or release. The indexes
+above describe the revision of this repository you are currently reading.
+
+When adopting the docs mount, add the submodule in the consuming repository:
 
 ```bash
 git submodule add https://github.com/hanzhichao2000/joseph-docs-public.git docs
 ```
 
-`AGENTS.md` generation from this repository's `rules/` is planned but not wired. Maintain the current
-package files manually; when generation is introduced, the generated file should record the pinned
-commit in its header. Contract changes land here first; consumers bump the submodule pointer in
-the same code PR.
+`AGENTS.md` generation from `rules/` is not wired here. Follow the consuming repository's own
+instructions. Land contract changes here first, then update the consumer's pin with the code that
+requires them.
 
-## Local hooks
+## Checks before publication
+
+Add each new document and its entry in [`public-layer.allow`](public-layer.allow) in the same PR.
+Public Markdown, including this README, is limited to 200 lines.
 
 ```bash
 python3 -m pip install pre-commit && pre-commit install && pre-commit install --hook-type pre-push
 ```
 
-Private-term scanning runs in the private hub on the PR head.
-
-## Enforcement
-
-Run the private dev CLI public-layer check from the repository checkout; the pre-push hook runs it when the tool is installed.
-Add each new public document and its entry in `public-layer.allow` in the same PR. Public Markdown,
-including the root README, is limited to 200 lines.
-
-The automated keyword check reads tracked paths and text using
-`keywords/public-boundary.txt`, which contains only publishable markers. Missing or empty policy
-inputs fail the check. Its diagnostics report match counts. Keep internal plans, tracker
-references, and project-specific review material in the appropriate private channel. Approval
-also requires private review of the same candidate revision.
-
-Run the checker from a clean checkout to reproduce CI. It reads paths from the
-Git index and content from the working tree. A run with local changes cannot
-verify the staged snapshot.
-
-The installed private dev CLI can run the keyword check against another public checkout using `keywords/public-boundary.txt`.
+- **Local pre-push:** `joseph-dev check-public-layer .` checks the allowlist, line cap, and
+  [publishable keyword list](keywords/public-boundary.txt). Missing or empty policy inputs fail
+  the check. If `joseph-dev` is unavailable, the hook warns and skips this check. Run it from a
+  clean checkout of the candidate: it reads paths from the Git index and content from the working tree.
+- **Public CI:** `pre-commit run --all-files` runs `detect-private-key`, not the pre-push checks.
+  A green job does not verify the allowlist, line cap, or keywords.
+- **Review:** publication also requires a private boundary scan and semantic review of the exact
+  PR head. Keep internal plans, tracker links, and review evidence out of the public repository.
