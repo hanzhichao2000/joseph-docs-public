@@ -76,10 +76,12 @@ or PASSWORD is replaced by `[REDACTED]`.
 | `fills.parquet` | `trading_date`, `timestamp`, `fill_id`, `order_id`, `symbol`, `side`, `offset`, `fill_price`, `fill_quantity`, `fee`, nullable `submitted_at`, `filled_at` |
 | `positions.parquet` | `trading_date`, `symbol`, `direction`, `quantity`, `avg_price`, `margin` for positions after daily settlement |
 | `ledger.parquet` | `trading_date`, `timestamp`, `entry_id`, `entry_type`, signed `amount`, `balance_after`, nullable `source_id` and `symbol` |
-| `orders.parquet` (v2) | `trading_date`, `order_id`, nullable `decision_id`, `kind`, `symbol`, `side`, `offset`, `quantity`, `status`, `filled_quantity`, nullable `average_fill_price`, nullable `reason`, nullable `submitted_at`, nullable `filled_at`, nullable `placed_at` |
+| `orders.parquet` (v2) | `trading_date`, `order_id`, nullable `decision_id`, `kind`, `symbol`, `side`, `offset`, `quantity`, `status`, `filled_quantity`, nullable `average_fill_price`, nullable `reason`, nullable `submitted_at`, nullable `filled_at`, nullable `placed_at` (plus nullable `logical_order_id` on `split` runs only) |
 | `decisions.parquet` (v2) | `trading_date`, `decision_id`, `timestamp`, `symbol`, nullable `target_quantity`, nullable `weight`, nullable `payload` |
 | `allocations.parquet` (v2) | `trading_date`, `decision_id`, nullable `requested_quantity`, nullable `admitted_quantity`, nullable `share`, nullable `notional`, nullable `reason` |
 | `actions.parquet` (v2) | `trading_date`, `timestamp`, `order_id`, `decision_id`, `action`, `reason`, `required_margin`, `available_margin` |
+| `logical_orders.parquet` (`split` only) | `logical_order_id`, `decision_id`, `requested_quantity`, `filled_quantity`, `remaining_quantity`, `in_flight_quantity`, nullable `average_fill_price`, `status`, nullable `terminal_reason`, `physical_order_count` |
+| `remainders.parquet` (`split` only) | `logical_order_id`, `physical_order_id`, `ended_quantity`, `chased_quantity`, `abandoned_quantity`, `reason` |
 Parquet dates use `date32`. Timestamps are ISO 8601 strings preserving the input UTC offset when
 present. An offset-free timestamp carries the engine's local wall-clock time. Counts are integers.
 Quantities are fractional-capable lots. Prices are in the contract's quote units. Monetary values
@@ -117,11 +119,17 @@ session admission window carry no admitted quantity. A weight allocation also re
 has null quantities, share and notional, and a gap reason. A fill links to its order by `order_id`,
 an order to its decision by `decision_id`, and a decision to its allocation by `decision_id`.
 
-Orders travel through a trading gateway ([protocol](../../../contracts/trading-gateway-protocol.md)).
-The batch setting `gateway` names the gateway plugin, `gw-bar` when unset, and the run record
-names the attached one. The typed configuration's `execution` field names an execution algorithm
-by its registered id; when none is named it uses `immediate`. An unknown id fails at configuration
-load, and the run record's configuration carries the field. An order row's `submitted_at` is the decision's `as_of`; `placed_at` is the
+Orders travel through a trading gateway ([protocol](../../../contracts/trading-gateway-protocol.md))
+and an order owner ([protocol](../../../contracts/order-owner-protocol.md)).
+The batch setting `gateway` names the gateway plugin (`gw-bar` when unset), `order_owner` names the
+registered order owner (`mini-reference` when unset), `execution` names the execution algorithm
+(`immediate` when unset), and `required_execution_features` lists execution features required by
+the run (empty when unset). Unknown IDs, invalid declarations, or incompatible owner/gateway/feature
+combinations fail by name before data admission, and `run.json` records all four fields. Default
+`single-physical` (`immediate`) runs publish no `logical_orders.parquet` or `remainders.parquet`
+and leave `orders.parquet` unchanged; `split` runs publish both tables and add explicit
+`logical_order_id` to `orders.parquet` so readers join decisions, logical orders, physical orders,
+remainders and fills in both directions without parsing IDs. An order row's `submitted_at` is the decision's `as_of`; `placed_at` is the
 time the gateway reports placing the order and is absent when it never placed it; a fill row's
 `timestamp` is the gateway's fill clock. Under `next_open` an order decided on a trading day's
 last bar is held by the gateway and filled at the next trading day's first bar on its
