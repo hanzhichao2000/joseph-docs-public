@@ -58,6 +58,27 @@ deadline cancellation triggers `delta` at most once for the released remainder; 
 confirmation reduce it. Any unreplaced or risk-refused remainder is abandoned once and never
 reused. A pending wakeup keeps a logical order active even with no physical orders in flight.
 
+## Direct-quantity batch account binding
+
+An external owner that supports direct-quantity `joseph batch` replay declares
+`batch_features = ("direct-quantity",)`. This additive declaration is separate from `features`, so
+an older host can still validate the owner's existing order capabilities. The owner implements
+`bind_batch_account(view)` and `unbind_batch_account()`; this declaration does not admit weight
+strategies, target resizing, tick replay, or live trading.
+
+The read-only view returns `snapshot(at)` with `cash_balance`, held `positions`, and per-contract
+`economics`. Each position carries `symbol`, `long_quantity`, and `short_quantity`. Each economics
+record carries `multiplier`, `margin_rate`, `opening_fee_rate`, and `opening_fee_fixed_per_lot`.
+The owner refreshes this projection before logical or physical admission and before each step.
+Cash and positions can therefore change between calls, and different contracts retain their own
+margin and fee inputs. Missing or invalid economics fail closed rather than selecting standalone
+owner defaults.
+
+The view exposes no mutable ledger, accounting, order, gateway, algorithm, or market-data object.
+Mini remains authoritative for fill accounting, ledger entries, and settlement; the owner remains
+authoritative for orders, reservations, available-to-close, and risk. Day cleanup unbinds the view,
+and the existing owner checkpoint restores owner state after a failed replay day.
+
 ## Discovery and imports
 
 Owners register in `joseph_oms.owners`; use `discover_order_owners()` to discover factories and
