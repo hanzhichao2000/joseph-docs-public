@@ -124,8 +124,10 @@ and an order owner ([protocol](../../../contracts/order-owner-protocol.md)).
 The batch setting `gateway` names the gateway plugin (`gw-bar` when unset), `order_owner` names the
 registered order owner (`mini-reference` when unset), `execution` names the execution algorithm
 (`immediate` when unset), and `required_execution_features` lists execution features required by
-the run (empty when unset). Unknown IDs, invalid declarations, or incompatible owner/gateway/feature
-combinations fail by name before data admission, and `run.json` records all four fields. Default
+the run (empty when unset). Unknown IDs fail with safe diagnostics before data admission; invalid
+declarations and incompatible owner, gateway or feature combinations fail by name before data
+admission (timing- and view-dependent incompatibilities fail by name before market-data admission,
+after calendar admission when needed), and `run.json` records all four fields. Default
 `single-physical` (`immediate`) runs publish no `logical_orders.parquet` or `remainders.parquet`
 and leave `orders.parquet` unchanged; `split` runs publish both tables and add explicit
 `logical_order_id` to `orders.parquet` so readers join decisions, logical orders, physical orders,
