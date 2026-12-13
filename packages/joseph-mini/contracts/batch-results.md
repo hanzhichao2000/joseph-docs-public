@@ -134,9 +134,11 @@ the run (empty when unset). `execution_params` is an optional mapping passed to 
 algorithm factory; unknown or malformed parameters and capital or commission inputs fail before
 dependent data admission. Only documented safe scalar parameters appear in `run.json`; all other
 parameter values are recursively redacted. The Native `twap-bar` and `twap-tick` parameters are:
-`slices` (positive integer, default `1`), `interval_seconds` (positive finite number, default `1`),
+`slices` (positive platform-sized integer, default `1`), `interval_seconds` (positive finite number, default `1`),
 `deadline_offset_seconds` (non-negative finite number, default unset), and `chase_remainder`
-(boolean, default `true`). For example:
+(boolean, default `true`). Durations must fit both Python's `timedelta` and the execution signed
+64-bit nanosecond range; out-of-range values fail as configuration errors. Direct-quantity
+strategies currently reject non-empty `execution_params` before data admission. For example:
 
 ```yaml
 execution: twap-bar
