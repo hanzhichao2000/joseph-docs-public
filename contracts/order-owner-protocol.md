@@ -44,6 +44,8 @@ borrows unfilled openings.
 On a risk re-check, cancel the latest decision first, using reverse submission order to break
 ties; hold the reservation until cancellation is confirmed. Apply each report exactly once:
 duplicates are idempotent, while over-fill, fill-after-cancel, or unknown-order reports fail the day.
+`StepResult.placed` carries `(order_id, placed_at)` records from fresh gateway placement reports so
+the host can publish external order placement clocks without inferring them from fills.
 
 Compatibility requires exactly one of `single-physical` and `split`. `split` needs `stepping`;
 `gap-fill` needs both `split` and `deadline-cancel`. Refuse `split` under `same_close` and

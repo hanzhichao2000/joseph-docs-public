@@ -157,7 +157,7 @@ after calendar admission when needed), and `run.json` records these settings. De
 and leave `orders.parquet` unchanged; `split` runs publish both tables and add explicit
 `logical_order_id` to `orders.parquet` so readers join decisions, logical orders, physical orders,
 remainders and fills in both directions without parsing IDs. An order row's `submitted_at` is the decision's `as_of`; `placed_at` is the
-gateway's placement clock when the owner propagates it and is null for an unplaced order. External-owner propagation is not yet complete, so those rows may currently retain null even after placement; a fill row's `timestamp` is the gateway's fill clock. Under `next_open` an order decided on a trading day's
+gateway's placement clock propagated by the owner and is null for an unplaced order; a fill row's `timestamp` is the gateway's fill clock. Under `next_open` an order decided on a trading day's
 last bar is held by the gateway and filled at the next trading day's first bar on its
 decision-time admission. The strategy declares its `decision_timing`: `same_close` is
 look-ahead-sensitive, a weight strategy may declare `next_open` instead, and a direct-quantity
