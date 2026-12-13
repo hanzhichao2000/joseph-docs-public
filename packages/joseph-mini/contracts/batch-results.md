@@ -130,7 +130,11 @@ and an order owner ([protocol](../../../contracts/order-owner-protocol.md)).
 The batch setting `gateway` names the gateway plugin (`gw-bar` when unset), `order_owner` names the
 registered order owner (`mini-reference` when unset), `execution` names the execution algorithm
 (`immediate` when unset), and `required_execution_features` lists execution features required by
-the run (empty when unset). Unknown IDs fail with safe diagnostics before data admission; invalid
+the run (empty when unset). `execution_params` is an optional mapping passed to the selected
+algorithm factory; unknown or malformed parameters and capital or commission inputs fail before
+dependent data admission. Secret-looking keys are recursively redacted from `run.json`. The Native
+`twap-bar` and `twap-tick` algorithms default to `slices=1`; their batch-friendly duration inputs
+are `interval_seconds` and `deadline_offset_seconds`. Unknown IDs fail with safe diagnostics before data admission; invalid
 declarations and incompatible owner, gateway or feature combinations fail by name before data
 admission (timing- and view-dependent incompatibilities fail by name before market-data admission,
 after calendar admission when needed), and `run.json` records all four fields. Default
