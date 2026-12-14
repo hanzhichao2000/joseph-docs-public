@@ -31,10 +31,10 @@ Audience: a package maintainer  ·  Time: 2 minutes  ·  Visibility: public
 
 You will have: a package checkout whose `docs/` is the pinned docs layer.
 
-Prerequisites: a clone of your package; the docs layer URL from `contracts/repo-map.md`.
+Prerequisites: a clone of your package; the public documentation clone URL in `DOCS_URL`.
 
 ```bash
-git submodule add https://github.com/hanzhichao2000/joseph-docs-public.git docs
+git submodule add "${DOCS_URL:?Set DOCS_URL to the public documentation clone URL}" docs
 git submodule update --init --recursive
 ```
 
