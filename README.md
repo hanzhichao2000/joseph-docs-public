@@ -1,4 +1,4 @@
-# joseph-docs-public
+# Joseph public documentation
 
 Public architecture, cross-repository contracts, and shared agent rules for the joseph-* package
 family. Public claims stand on public layers only.
@@ -20,10 +20,10 @@ If your code checkout mounts this repository at `docs/`, read the pinned version
 follow your package's README to the documentation matching the checkout or release. The indexes
 above describe the revision of this repository you are currently reading.
 
-When adopting the docs mount, add the submodule in the consuming repository:
+Set `DOCS_URL` to this repository’s clone URL. In the consuming repository, run
 
 ```bash
-git submodule add https://github.com/hanzhichao2000/joseph-docs-public.git docs
+git submodule add "${DOCS_URL:?Set DOCS_URL to the public documentation clone URL}" docs
 ```
 
 `AGENTS.md` generation from `rules/` is not wired here. Follow the consuming repository's own

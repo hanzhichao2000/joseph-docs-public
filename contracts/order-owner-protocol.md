@@ -60,14 +60,15 @@ deadline cancellation triggers `delta` at most once for the released remainder; 
 confirmation reduce it. Any unreplaced or risk-refused remainder is abandoned once and never
 reused. A pending wakeup keeps a logical order active even with no physical orders in flight.
 
-## Direct-quantity batch account binding
+## Batch account binding
 
-An external owner that supports direct-quantity `joseph batch` replay declares
-`batch_features = ("direct-quantity",)` on both its discovered factory and created instance. The
-tuple cannot contain duplicates or other batch feature names. This additive declaration is separate
-from `features`, so an older host can still validate existing order capabilities. The owner
-implements `bind_batch_account(view)` and `unbind_batch_account()`; the declaration does not admit
-weight strategies, target resizing, tick replay, or live trading.
+External owners declare the same duplicate-free `batch_features` tuple on factory and instance.
+Use `direct-quantity` for explicit quantities and `weight-target` for signed position targets.
+Combined owners declare both. The host checks every configured strategy before admitting data.
+An unknown feature, inconsistent declaration, missing binding hook or missing weight method
+fails configuration. Both paths require `bind_batch_account(view)` and `unbind_batch_account()`.
+These capabilities are independent of order `features`. Neither enables tick batch replay,
+which also requires host callback support.
 
 The read-only view returns `snapshot(at)`, where `at` is the operation clock. The snapshot contains
 `cash_balance`, a tuple of held `positions`, and an `economics` mapping keyed by contract symbol.
@@ -85,6 +86,24 @@ remains authoritative for orders, reservations, available-to-close, and risk. Cl
 view even when binding or replay fails, and the existing checkpoint restores owner state after a
 failed replay day. Unbinding restores the owner's standalone account policy for later standalone
 operations.
+
+## Weight target admission
+
+After processing reports for the current Bar, the host applies session rules and portfolio sizing.
+It calls `admit_weight_targets(targets, *, marks, at)` once per decision time with an ordered tuple
+of `joseph_mini.oms.WeightTarget` values and current contract prices. Each request contains
+`opportunity_index`, `symbol`, signed final position `quantity`, disjoint `managed_symbols` and
+the session's `trading_day` for fee estimation. Refresh the account at `at`. Respect pending
+orders, reserved funds, contract-specific fees and margin across the whole tuple. Recheck
+available-to-close and opening risk on physical submission.
+
+Return one `WeightAdmission(opportunity_index, admitted_quantity, reason)` per request in order.
+Keep the signed quantity within the interval between zero and the request. Zero targets a flat
+position. Use `None` to skip an opportunity. A resize or refusal requires a nonempty reason.
+The host checks the entire reply before submitting any legs and records the allocation trace.
+For example, with 52 cash, no positions, no offsets and a first target of +1 costing 10 margin
+and 3 fees, 39 remains. A second target of −2 at 20 margin per lot and zero fees can reach
+−1.95. A pending order in its managed scope can instead produce a refusal.
 
 ## Discovery and imports
 

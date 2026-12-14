@@ -83,6 +83,11 @@ that receive positions and return replay days containing quantity opportunities 
 inputs. Their target quantities are not sized by the portfolio; the batch binds each
 direct-quantity instance to its share of the account before planning
 ([strategy account binding](strategy-binding.md)), and the account's commission funds its replay.
+Keep the strategy, data revision, economics, execution and Bar gateway fixed when switching
+`order_owner` from `mini-reference` to a compatible [weight-target owner](../../../contracts/order-owner-protocol.md#weight-target-admission).
+Compare allocations, orders, fills, fees, positions and equity. Owners can apply different
+collateral policies, so inspect resizing reasons alongside results.
+
 See [batch results](batch-results.md) for timing and trace details.
 
 For a fixed sequence of weights, replaying with data after a decision time altered should leave the
