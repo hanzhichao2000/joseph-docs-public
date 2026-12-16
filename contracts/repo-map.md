@@ -2,10 +2,13 @@
 
 ## Copilot and optional services
 
-Joseph Copilot (Eve) is the planned free entry point for both public users and
-subscribers. The same agent skill and CLI will use the components you have
-installed and the data you are authorized to access. Public installation is
-pending. [Try a public example now](../README.md#try-joseph).
+Joseph Copilot (Eve) is the free entry point for both public users and
+subscribers, installable from the
+[joseph-copilot](https://github.com/hanzhichao2000/joseph-copilot) repository
+with no private repository access, subscription, vendor account or historical
+cache. The same agent skill and CLI use the components you have installed and
+the data you are authorized to access. [Install Copilot or try a public
+example](../README.md#try-joseph).
 
 | Capability | Availability | How it fits |
 |---|---|---|
@@ -31,6 +34,7 @@ been announced.
 | joseph-pilot | public | experiment layer on open-source packages only (pluggable engines, notebooks); example and textbook strategy replications with a cited `SOURCE.md`; never a proprietary strategy | open-source engines; unrelated to the trading core |
 | joseph-exec (host + immediate) | public | execution seam: host and reference algorithm `immediate`; the host injects the planning port into the order owner, and algorithms import no order owner | joseph-api only |
 | joseph-trading-gw (host + gw-bar) | public | trading gateway: the session the order owner calls, the plugin protocol, entry-point discovery; `gw-bar` fills from bars and holds a `next_open` order across a session boundary | joseph-api only; venue adapters are plugin repositories (undecided) |
+| joseph-copilot | public | free Copilot entry: offline CLI and Skill for generic paired evaluation, a synthetic demo, and optional standard Mini batch evaluation | pandas/numpy; optional joseph-mini and joseph-dal extras |
 
 ## Dependency boundaries
 
