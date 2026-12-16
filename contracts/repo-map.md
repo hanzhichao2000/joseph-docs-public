@@ -1,24 +1,40 @@
 # Package map (target)
 
-Eleven packages by runtime role. The frozen monolith is the transitional source of extraction; once dismantled it is archived together with its frozen research.
+## Copilot and optional services
+
+Joseph Copilot (Eve) is the planned free entry point for both public users and
+subscribers. The same agent skill and CLI will use the components you have
+installed and the data you are authorized to access. Public installation is
+pending. [Try a public example now](../README.md#try-joseph).
+
+| Capability | Availability | How it fits |
+|---|---|---|
+| Public packages | Available without a Joseph subscription | Use the packages below directly with synthetic data or data you may use. |
+| Advanced market data | Subscription planned | Optional providers connect through DAL. Data access depends on the provider. |
+| Tick simulation | Subscription planned | A gateway plugin implements the public trading gateway protocol and must pass the L2 snapshot simulator vectors. |
+| Accelerated factor computation | Subscription planned | An optional backend implements the public Alpha protocol. |
+| Research workspace and advanced strategies | Subscription planned | A workspace uses the public packages and can integrate Mini one module at a time. |
+| Observability and governance | Internal | Trace consumers, analytics, dashboards and orchestration use artifacts and the API. |
+
+Subscription plans cover optional capabilities. Copilot itself will be free.
+Pricing, release dates and access instructions for these services have not
+been announced.
+
+## Public packages
 
 | Package | Visibility | Role | Delegates to |
 |---|---|---|---|
 | joseph-api | public | shared data model and API: Instrument/Future/Option/Exchange, bar/tick/settlement/margin/fee DTOs, revision record DTOs, canonical `OrderCommand`, `LogicalOrder`, `PhysicalOrder`, `OrderBookSnapshot`, `ExecutionReport` | nothing (bottom of the DAG) |
-| joseph-dal (host + plugins) | public | data boundary, capabilities, preflight, revisions; Universe filter plugins (`joseph_dal.universe_filters` entry points) and their admitted input contracts: the daily main-contract selection from admitted previous-session inputs | cnequity, akshare, vn.py (sources); the private vendor provider |
-| joseph-alpha (host + alpha-lite) | public | factor/model/strategy definitions, batch and incremental backends | the private accelerated backend |
+| joseph-dal (host + plugins) | public | data boundary, capabilities, preflight, revisions; Universe filter plugins (`joseph_dal.universe_filters` entry points) and their admitted input contracts: the daily main-contract selection from admitted previous-session inputs | configured providers such as cnequity, akshare and vn.py |
+| joseph-alpha (host + alpha-lite) | public | factor/model/strategy definitions, batch and incremental backends | the built-in reference backend or a compatible optional backend |
 | joseph-mini | public | generic trading core and reference order owner: runtime, portfolio, account, OMS, hard-risk, day-engine, and the `joseph_mini.oms` order owner contract submodule (`joseph_oms.owners` discovery, guards, admission vectors); no strategy-specific code | DAL revisions and Universe filter plugins; injects `joseph-exec` planning port and `joseph-trading-gw` checked session into the active order owner; single JO execution authority |
 | joseph-pilot | public | experiment layer on open-source packages only (pluggable engines, notebooks); example and textbook strategy replications with a cited `SOURCE.md`; never a proprietary strategy | open-source engines; unrelated to the trading core |
 | joseph-exec (host + immediate) | public | execution seam: host and reference algorithm `immediate`; the host injects the planning port into the order owner, and algorithms import no order owner | joseph-api only |
 | joseph-trading-gw (host + gw-bar) | public | trading gateway: the session the order owner calls, the plugin protocol, entry-point discovery; `gw-bar` fills from bars and holds a `next_open` order across a session boundary | joseph-api only; venue adapters are plugin repositories (undecided) |
-| the private tick kernel | private | tick simulator kernel | implements the public trading gateway protocol as a plugin; passes the L2 snapshot simulator contract's vectors |
-| the private accelerated backend | private | accelerated alpha backend | implements alpha's public backend protocol |
-| the private sandbox | private | private factors and strategies; adopts mini module by module | the public packages; never a dependency of one |
-| the private observability package | private | observability and monolith-era tooling: trace consumers, analytics, dashboard (first); app shell, governance, orchestration, research tooling (later) | joseph-api; consumes traces and artifacts; never imported by a public package |
 
-Conventions:
+## Dependency boundaries
 
-- Proprietary strategies, tuned results and research live in the private sandbox, which may depend on the public packages and is never a dependency of one.
+- Proprietary strategies, tuned results and research stay in private workspaces. These workspaces can depend on public packages.
   Public repositories may carry only example strategies and replications of published strategies
   with their published parameters and a cited source.
 
@@ -27,8 +43,9 @@ Conventions:
 - `-native` = private repository implementing a public host contract, admitted only after passing
   the host's public equivalence vectors (exact for discrete outputs, declared tolerance for floats).
   A live gateway is admitted on live evidence, not on the equivalence vectors.
-- Tracing emission lives in joseph-mini; the private observability package consumes traces (analytics, dashboard). A public
-  package never imports a private package: the private observability package, the private sandbox, the -native backends, the private vendor provider.
+- Mini emits traces. Internal observability tools consume them. Public packages
+  never import private implementations. [Dependency direction](dependency-direction.md)
+  describes the plugin boundaries.
 - pilot and mini share no code; the only shared substrate is a pinned revision. Promotion is
   re-implementation through a migration skill, never an equivalence claim.
 - Public claims stand on public layers only; results produced with a private backend are private.
