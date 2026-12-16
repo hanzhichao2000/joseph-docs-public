@@ -2,12 +2,24 @@
 
 ## Try Joseph
 
-**Joseph Copilot (Eve)** is planned as the same free research assistant for
-public users and subscribers. The public installer is not available yet.
-You can try the example below today without a subscription. See
+**Joseph Copilot (Eve)** is the free research assistant for public users and
+subscribers. Install it with no private repository access, subscription, vendor
+account or historical cache (Python 3.11+):
+
+```sh
+pip install "git+https://github.com/hanzhichao2000/joseph-copilot.git"
+joseph-copilot doctor
+joseph-copilot evaluate --demo --output ./demo-results
+```
+
+Open `./demo-results/report.html` (synthetic data), then evaluate your own
+forecasts with `joseph-copilot evaluate predictions.csv --labels outcomes.csv`.
+The [Copilot package](https://github.com/hanzhichao2000/joseph-copilot) documents
+the input schemas and optional Mini support. See
 [Copilot and optional services](contracts/repo-map.md#copilot-and-optional-services)
-for availability. If your team already has access, follow **Install Joseph
-Copilot** in its Joseph documentation.
+for what is free and what is planned. The example below is another way to try
+Joseph without a subscription. If your team already has access to internal
+enhanced paths, follow **Install Joseph Copilot** in its Joseph documentation.
 
 Start with the [offline factor example](https://github.com/hanzhichao2000/joseph-alpha#offline-factor-evaluation).
 It uses synthetic data and needs no market account. With Git, uv and Python 3.12,
