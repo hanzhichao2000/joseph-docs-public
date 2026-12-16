@@ -14,6 +14,12 @@ joseph-copilot evaluate --demo --output ./demo-results
 
 Open `./demo-results/report.html` (synthetic data), then evaluate your own
 forecasts with `joseph-copilot evaluate predictions.csv --labels outcomes.csv`.
+
+To learn how a momentum signal becomes a trade, [enable the Copilot Skill in
+your project](https://github.com/hanzhichao2000/joseph-copilot#guided-research)
+and ask your agent to walk through the four ETF notebooks. Choose the synthetic
+route to practice without a market account.
+
 The [Copilot package](https://github.com/hanzhichao2000/joseph-copilot) documents
 the input schemas and optional Mini support. See
 [Copilot and optional services](contracts/repo-map.md#copilot-and-optional-services)
