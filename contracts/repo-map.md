@@ -2,7 +2,7 @@
 
 ## Copilot and optional services
 
-Joseph Copilot (Eve) is the free entry point for both public users and
+Joseph Copilot is the free entry point for both public users and
 subscribers, installable from the
 [joseph-copilot](https://github.com/hanzhichao2000/joseph-copilot) repository
 with no private repository access, subscription, vendor account or historical
