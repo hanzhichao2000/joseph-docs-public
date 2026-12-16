@@ -2,6 +2,13 @@
 
 ## Try Joseph
 
+**Joseph Copilot (Eve)** is planned as the same free research assistant for
+public users and subscribers. The public installer is not available yet.
+You can try the example below today without a subscription. See
+[Copilot and optional services](contracts/repo-map.md#copilot-and-optional-services)
+for availability. If your team already has access, follow **Install Joseph
+Copilot** in its Joseph documentation.
+
 Start with the [offline factor example](https://github.com/hanzhichao2000/joseph-alpha#offline-factor-evaluation).
 It uses synthetic data and needs no market account. With Git, uv and Python 3.12,
 run these commands in a new directory on Linux or macOS.
@@ -15,10 +22,6 @@ uv sync --locked --extra dev --python 3.12
 
 Look for `synthetic-sma2-v1` in the JSON output. Ask your agent to explain how
 the signal turns into a portfolio and which dates were excluded.
-
-**Looking for Joseph Copilot (Eve)?** The agent skill and CLI require separate
-access. There is no public Copilot installer. If you have access, open the
-**Install Joseph Copilot** link at the top of your team's Joseph documentation.
 
 ## Start here
 

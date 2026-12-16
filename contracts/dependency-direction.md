@@ -14,6 +14,7 @@
   module-level AST import checks: among Joseph packages it imports only `joseph-api`, no other
   `joseph-mini` module and no owner plugin.
 - Moving a package out while core still imports it in reverse does not count as a split.
-- A public package imports no private package: not the private observability package, the private sandbox, the -native backends
-  or the private vendor provider. Observability emission (tracing) is part of joseph-mini; its consumers (analytics,
-  dashboard) live in the private observability package and read traces and artifacts only.
+- Public packages and the planned free Copilot installation must work without
+  private packages. Optional providers and backends implement public protocols.
+  Mini emits traces for internal consumers that read artifacts independently.
+  See [Copilot and optional services](repo-map.md#copilot-and-optional-services).
