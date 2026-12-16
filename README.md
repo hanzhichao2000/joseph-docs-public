@@ -1,7 +1,24 @@
 # Joseph public documentation
 
-Public architecture, cross-repository contracts, and shared agent rules for the joseph-* package
-family. Public claims stand on public layers only.
+## Try Joseph
+
+Start with the [offline factor example](https://github.com/hanzhichao2000/joseph-alpha#offline-factor-evaluation).
+It uses synthetic data and needs no market account. With Git, uv and Python 3.12,
+run these commands in a new directory on Linux or macOS.
+
+```sh
+git clone https://github.com/hanzhichao2000/joseph-alpha.git
+cd joseph-alpha
+uv sync --locked --extra dev --python 3.12
+.venv/bin/python -m joseph_alpha.factor_example
+```
+
+Look for `synthetic-sma2-v1` in the JSON output. Ask your agent to explain how
+the signal turns into a portfolio and which dates were excluded.
+
+**Looking for Joseph Copilot (Eve)?** The agent skill and CLI require separate
+access. There is no public Copilot installer. If you have access, open the
+**Install Joseph Copilot** link at the top of your team's Joseph documentation.
 
 ## Start here
 
