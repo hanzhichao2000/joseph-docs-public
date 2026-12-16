@@ -2,7 +2,7 @@
 
 ## Try Joseph
 
-**Joseph Copilot (Eve)** is the free research assistant for public users and
+**Joseph Copilot** is the free research assistant for public users and
 subscribers. Install it with no private repository access, subscription, vendor
 account or historical cache (Python 3.11+):
 
