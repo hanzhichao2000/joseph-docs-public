@@ -25,8 +25,10 @@ supply the interval or the warm-up fails before data demands with the missing da
 
 The daily cash adapter publishes `cash_daily.json` with trading date, equity, cash,
 receivable and fees by series. `cash_run.json` identifies strategy accounts, benchmark
-series, sources and effective gateway parameters. Exclude benchmarks from account totals.
-Cash results do not use the futures manifest reader below.
+series, sources and effective gateway parameters. Its `configuration.strategies` lists each
+strategy’s `id`, `klass`, `portfolio` and `accounts` ID list; it omits strategy parameters and is
+not a full configuration echo. The `accounts` mapping also lists strategies for each account.
+Exclude benchmarks from account totals. Cash results do not use the futures manifest reader below.
 
 ## Reading a futures result
 
@@ -69,7 +71,9 @@ empty series or nonpositive starting or daily total equity. Sharpe is null at ze
 `run.json` records the effective configuration as a safe projection, `date_source`, the Python and
 package versions of the run, and one entry per strategy: `instance_id`, `klass`, its self-described
 `identity` when the strategy provides `describe()` (empty otherwise), the derived `sessions` and
-`warmup_dates`, the `planning` provenance, `universe`, and `input_bounds`. For a weight strategy,
+`warmup_dates`, the `planning` provenance, `universe`, and `input_bounds`. The configuration
+projection retains each strategy’s `accounts` list; its strategy result records the single
+`account` ID. For a weight strategy,
 `input_bounds` is `{"bounded": true, "clock": <capability>, "lookback_sessions": <count>}`;
 for a direct-quantity strategy it is `{"bounded": false}`. This describes Mini's retained input
 window and does not claim a bound on provider memory. On a null selection day, `universe` has one

@@ -4,10 +4,13 @@
 
 The named-account configuration below requires a matching Mini build. JSON and YAML use
 the same model. Set both inclusive dates in the configuration or pass both on the command line.
-Declare named `portfolios`, `accounts` and `strategies`. Every strategy references a portfolio.
-Omit `account` only when exactly one account exists. Use distinct strategy IDs for the same
-rule on different accounts. The old singular portfolio block and account commission fields
-are rejected.
+Declare named `portfolios`, `accounts` and `strategies`. Each strategy references a portfolio
+and explicitly lists one declared account ID as `accounts: [demo]`, even if only one account
+exists. Omitted, null, non-list, empty, duplicate or unknown account references, the old singular
+`account` key, and mixed old and new keys are rejected before data access. Multiple valid account
+IDs in one strategy raise `NotImplemented` before data access. Use distinct strategy IDs for
+independent runs on different accounts. The old singular portfolio block and account commission
+fields are rejected.
 
 An account has an ID, initial capital and optional kind (default `virtual`). A `physical`
 account is a local simulation only. In the execution environment, map its logical ID to a
@@ -44,7 +47,7 @@ strategies:
   - id: strategy-1
     klass: ExampleWeights
     portfolio: equal
-    account: demo
+    accounts: [demo]
     params: {primary_instrument: 'CFFEX.IF*1', weight: 0.6}
 dal:
   sources:
