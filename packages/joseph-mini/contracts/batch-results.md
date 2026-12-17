@@ -4,8 +4,8 @@
 
 `joseph batch --path-config <config.json|config.yaml> --dir-output <dir> [--start <date> --end <date>]`
 
-The command imports the configured plugins, plans sessions, admits every demand through DAL
-preflight, replays through Mini and publishes a result directory. The inclusive research dates come
+For futures, the command imports the configured plugins, plans sessions and checks demands via DAL
+preflight. Mini replays sessions and publishes a result directory. The inclusive research dates come
 from `--start`/`--end` when both are supplied, otherwise from the configuration; the flags must be
 supplied together and the result records which source supplied the dates. See
 [batch configuration and weight strategies](weight-strategies.md) for the portfolio and target
@@ -21,7 +21,14 @@ dates before it, up to the count. The strategy receives them through `plan(sessi
 when it defines the method, otherwise in `sessions` and `warmup_dates`. A calendar that cannot
 supply the interval or the warm-up fails before data demands with the missing dates named.
 
-## Reading a result
+## Cash results
+
+The daily cash adapter publishes `cash_daily.json` with trading date, equity, cash,
+receivable and fees by series. `cash_run.json` identifies strategy accounts, benchmark
+series, sources and effective gateway parameters. Exclude benchmarks from account totals.
+Cash results do not use the futures manifest reader below.
+
+## Reading a futures result
 
 Read a result with `joseph_mini.batch_results.read_results(Path("output"))`. The reader verifies
 the complete manifest and loads each instance's JSON summary and tables. The returned
@@ -51,7 +58,13 @@ Provenance records the actual DAL capability and provider used for each demand, 
 first. Each revision includes its source, revision ID, content digest and covered data cells.
 Provenance identifies the selected data independently of cache location.
 
-## Run metadata (v2)
+## Run metadata
+
+Named-account builds include `account_daily`, `total_daily`, `total_metrics` and
+`effective_gateway_params` in `run.json`. Combine only simultaneous valuations and compute
+metrics from total equity. Do not add strategy subledgers again. A missing or mismatched
+valuation omits that date from `total_daily`. `total_metrics` is null for an incomplete or
+empty series or nonpositive starting or daily total equity. Sharpe is null at zero volatility.
 
 `run.json` records the effective configuration as a safe projection, `date_source`, the Python and
 package versions of the run, and one entry per strategy: `instance_id`, `klass`, its self-described
@@ -90,7 +103,7 @@ or PASSWORD is replaced by `[REDACTED]`.
 | `remainders.parquet` (`split` only) | `logical_order_id`, `physical_order_id`, `ended_quantity`, `chased_quantity`, `abandoned_quantity`, `reason` |
 Parquet dates use `date32`. Timestamps are ISO 8601 strings preserving the input UTC offset when
 present. An offset-free timestamp carries the engine's local wall-clock time. Counts are integers.
-Quantities are fractional-capable lots. Prices are in the contract's quote units. Monetary values
+Quantities can store fractional lots for diagnostic accounts. Prices are in the contract's quote units. Monetary values
 use the account currency and retain float64 precision. Equity is the engine's settled ledger
 balance before deducting reserved margin. Fees are positive costs obtained from commission ledger
 entries. The ledger contains each cumulative entry once, on the replay day that generated it.
@@ -127,7 +140,7 @@ an order to its decision by `decision_id`, and a decision to its allocation by `
 
 Orders travel through a trading gateway ([protocol](../../../contracts/trading-gateway-protocol.md))
 and an order owner ([protocol](../../../contracts/order-owner-protocol.md)).
-The batch setting `gateway` names the gateway plugin (`gw-bar` when unset), `order_owner` names the
+The batch setting `trading_gateway.klass` names the gateway plugin (`gw-bar` when unset), `order_owner` names the
 registered order owner (`mini-reference` when unset), `execution` names the execution algorithm
 (`immediate` when unset), and `required_execution_features` lists execution features required by
 the run (empty when unset). `execution_params` is an optional mapping passed to the selected
