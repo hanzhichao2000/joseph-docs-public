@@ -86,6 +86,9 @@ day or when the product has no effective mapping, followed by an allocation gap 
 empty `gaps`, `rule` (selection `name` and
 `version`), and `receipt` (plugin, rule, selector, instance, filters, input identities, day,
 previous day, cutoff and plugin version); `rule` and `receipt` are null for a fixed contract.
+Composite universe records instead include `contributions` (signal, as_of, selector and weight)
+and `receipts` for the contributing resolutions; their singular `rule` and `receipt` are null.
+The index identifies the first contribution to that contract.
 In the projection, a path outside the configuration's
 base directory is reduced to its file name and the value of any key containing TOKEN, KEY, SECRET
 or PASSWORD is replaced by `[REDACTED]`.

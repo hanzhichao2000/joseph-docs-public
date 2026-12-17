@@ -29,3 +29,22 @@ A `WeightStrategy` declares a non-empty tuple of non-empty `products`, a non-emp
 The inherited `build_targets(as_of, weights, context)` resolves each product to its effective contract and delegates quantity sizing to the injected allocation. A missing contract produces a target with a reason instead of a quantity. Subclasses cannot override `build_targets`. Existing weight strategies that implement only `prepare()` must migrate to `decide(as_of, data)` and declare `clock`; they are no longer compatible with `WeightStrategy`.
 
 Direct-quantity strategies continue to implement `prepare(start, end, events)` to prepare replay days from admitted events; their decision records carry quantities and contract symbols. The base `demands`, `decide`, and `prepare` methods raise `NotImplementedError` when called without an implementation.
+
+## Ranking and composite targets
+
+`positive_top_k`, `TopK.select`, and `long_short_weights` require callers to migrate from
+implicit symbol interpretation: declare homogeneous `granularity="asset"`, `"product"`, or
+`"contract"`, or provide complete `FuturesIdentity` mappings and an aware `as_of`, without
+a granularity declaration. Each identity states kind, product, executable contract and that
+instant. Futures scores are rekeyed to contracts; equal aliases collapse, distinct contracts
+remain distinct. Missing or stale identities, conflicting product mappings or alias scores,
+and conflicting risk values are rejected. No symbol spelling determines identity.
+
+`SignalTarget(signal, as_of, contract, weight)` and `compose_targets` combine finite weights
+only for the same instant and contract while retaining contributions. Duplicate signal, instant
+and contract combinations fail. The inherited final `build_composite_targets(as_of, signals,
+products, context)` requires an explicit product for each contract, positive finite prices and
+multipliers, and a finite allocated quantity. It calls the injected allocation once per contract;
+it does not combine strategies or accounts. `decide` remains required even when an executor
+supports an optional composite hook. These interfaces require an Alpha build that provides them;
+older builds cannot run this composite path.
