@@ -64,9 +64,9 @@ provided by the `joseph-trading-gw-bar` distribution. `gw-bar` is the pre-migrat
 Admission must check the capabilities of the instrument and account, not infer the asset from
 the shape of `universe`.
 
-The target supports multiple explicit modules extending strategies and providers. Duplicate registration names
-must fail before data access and identify both sources; later modules must not overwrite earlier
-ones. `dal.sources` determines data source priority. `batch-fixture` and `cash_batch` are for tests.
+Mini supports multiple explicit modules extending strategies and providers. Duplicate registrations
+are rejected before strategy or provider activation with a generic message that does not echo keys;
+later modules cannot overwrite earlier ones. `dal.sources` determines data source priority. `batch-fixture` and `cash_batch` are for tests.
 
 Futures strategy parameters cannot set capital or commissions. The gateway validates
 `trading_gateway.params` and reports effective costs. Supply the required historical
@@ -101,8 +101,8 @@ use positive initial capital, whole units and no leverage override. This path do
 accept cache or replay overrides. Preserve this ETF path until an independent migration
 reconciliation passes; renaming `CashBarGateway` alone does not establish unified execution.
 
-The following cash Batch admission contract requires a matching Mini and daily adapter version;
-the compatible versions have not yet been released. Each `DAILY_INPUTS` entry remains a callable
+The following cash Batch admission contract requires matching Mini and daily adapter versions;
+compatible versions are pinned to main commits, with no tagged release yet. Each `DAILY_INPUTS` entry remains a callable
 builder. Attach a synchronous `validate_cash_universe(config)` function to that callable. It receives
 a separate normalized configuration dictionary and must use an authoritative local catalog to
 confirm cash daily support for every requested instrument and any dataset restrictions. It must
