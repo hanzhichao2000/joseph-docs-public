@@ -2,9 +2,15 @@ name: public-layer
 on: [push, pull_request]
 jobs:
   check:
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    permissions:
+      contents: read
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m pip install -q pre-commit && pre-commit run --all-files
+        with:
+          persist-credentials: false
+      - run: python3 -I .github/check_public.py
+      - run: python3 -m pip install -q pre-commit
+      - run: pre-commit run --all-files
+      - run: pre-commit run --hook-stage pre-push --all-files
