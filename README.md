@@ -77,11 +77,9 @@ Public Markdown, including this README, is limited to 200 lines.
 python3 -m pip install pre-commit && pre-commit install && pre-commit install --hook-type pre-push
 ```
 
-- **Local pre-push:** `joseph-dev check-public-layer .` checks the allowlist, line cap, and
-  [publishable keyword list](keywords/public-boundary.txt). Missing or empty policy inputs fail
-  the check. If `joseph-dev` is unavailable, the hook warns and skips this check. Run it from a
-  clean checkout of the candidate: it reads paths from the Git index and content from the working tree.
-- **Public CI:** `pre-commit run --all-files` runs `detect-private-key`, not the pre-push checks.
-  A green job does not verify the allowlist, line cap, or keywords.
+- **Local and CI checks** run both `pre-commit run --all-files` and
+  `pre-commit run --hook-stage pre-push --all-files`. The public file check uses
+  Python 3 and Git to read the index, including this README. It requires the allowlist
+  and a nonempty [publishable keyword list](keywords/public-boundary.txt).
 - **Review:** publication also requires a private boundary scan and semantic review of the exact
   PR head. Keep internal plans, tracker links, and review evidence out of the public repository.
