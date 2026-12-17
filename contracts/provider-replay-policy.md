@@ -1,5 +1,12 @@
 # Provider replay policy
 
+## TL;DR
+Scope: Provider replay policy and strict-local behavior.
+Not covered: A general guarantee of live source availability.
+Dependencies: DAL host and provider replay policies.
+Audience: Provider authors and data consumers.
+See [Glossary](glossary.md) for defined terms.
+
 Every DAL provider plugin declares `replay_policy`; the host's `on_gap` honors it.
 
 - The private market data provider never replays a dispatched, in-flight or unknown-completion request. A fresh request

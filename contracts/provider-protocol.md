@@ -1,5 +1,12 @@
 # Provider protocol (joseph-dal)
 
+## TL;DR
+Scope: Provider discovery, capabilities, replay and proposed preflight.
+Not covered: Implementation details of each data source.
+Dependencies: The DAL host and provider plugins.
+Audience: Provider and host authors.
+See [Glossary](glossary.md) for defined terms.
+
 How a DAL provider plugin is discovered, what it declares, and how the host treats replay and
 strict-local mode. joseph-dal implements the host side; `dal-cnequity` is the first plugin.
 

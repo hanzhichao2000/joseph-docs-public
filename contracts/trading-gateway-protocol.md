@@ -1,5 +1,12 @@
 # Trading gateway protocol (joseph-trading-gw)
 
+## TL;DR
+Scope: Gateway commands, reports, sessions and bar behavior.
+Not covered: Order owner and algorithm implementation.
+Dependencies: Shared execution types and gateway plugins.
+Audience: Gateway and order owner authors.
+See [Glossary](glossary.md) for defined terms.
+
 Status: released in `joseph-trading-gw` 0.1.2; Mini runs its orders through it from 0.5.0.
 Companion contracts: [data model](data-model.md), [repo map](repo-map.md),
 [L2 snapshot simulator](../packages/joseph-trading-gw/contracts/l2-snapshot-simulator.md).

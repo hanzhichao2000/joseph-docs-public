@@ -43,6 +43,14 @@ the signal turns into a portfolio and which dates were excluded.
 
 ## Start here
 
+Choose a component from the [package map](contracts/repo-map.md#public-packages), then follow its
+explicit dependencies in the table and graph. For example, start with
+[Mini](packages/joseph-mini/README.md), then read its
+[order owner](contracts/order-owner-protocol.md#order-levels),
+[execution seam](contracts/execution-seam-protocol.md#two-layers) and
+[trading gateway](contracts/trading-gateway-protocol.md#terms) contracts.
+Look up unfamiliar terms in the [glossary](contracts/glossary.md#logicalorder).
+
 | If you need | Read |
 |---|---|
 | Architecture principles and runtime boundaries | [Architecture](architecture/README.md) |

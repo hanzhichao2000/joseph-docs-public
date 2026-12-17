@@ -1,5 +1,12 @@
 # Runtime conventions
 
+## TL;DR
+Scope: Runtime configuration, credentials and presentation conventions.
+Not covered: Application-specific configuration values.
+Dependencies: Host registration and shared runtime registry mechanics.
+Audience: Package and host authors.
+See [Glossary](glossary.md) for defined terms.
+
 These rules apply to new Joseph packages and their hosts. Hosts own module discovery,
 configuration, and presentation; the shared runtime registry provides generic declaration,
 source, and redaction mechanics without import-time registration or diagnostics.

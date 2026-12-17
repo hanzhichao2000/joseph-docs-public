@@ -1,5 +1,12 @@
 # Order owner protocol (joseph_mini.oms)
 
+## TL;DR
+Scope: Order ownership, admission, reports and injected ports.
+Not covered: Algorithm and gateway plugin implementation.
+Dependencies: Shared execution types, planning port and gateway session.
+Audience: Order owner and integration authors.
+See [Glossary](glossary.md) for defined terms.
+
 Companion contracts: [data model](data-model.md), [execution seam protocol](execution-seam-protocol.md),
 [trading gateway protocol](trading-gateway-protocol.md), [package map](repo-map.md).
 

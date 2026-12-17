@@ -1,5 +1,12 @@
 # Fidelity tiers and promotion
 
+## TL;DR
+Scope: Engine fidelity tiers and promotion boundaries.
+Not covered: An equivalence guarantee between engines.
+Dependencies: A pinned revision, engine and qualified source.
+Audience: Readers interpreting results and claims.
+See [Glossary](glossary.md) for defined terms.
+
 | Tier | Engine | Guarantees | Claim label |
 |---|---|---|---|
 | pilot | open-source experiment engine on a pinned revision | none from the platform profile; experiment accounting only | hypothesis_only |

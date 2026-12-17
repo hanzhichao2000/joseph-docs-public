@@ -11,6 +11,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -I .github/check_public.py
+      - run: python3 -I .github/check_docs_graph.py --root .
+      - run: python3 -I .github/check_docs_readability.py --root .
       - run: python3 -m pip install -q pre-commit
       - run: pre-commit run --all-files
       - run: pre-commit run --hook-stage pre-push --all-files

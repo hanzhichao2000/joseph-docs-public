@@ -4,6 +4,7 @@ architecture/environment-fidelity.md
 architecture/runtime-boundaries.md
 contracts/dependency-direction.md
 contracts/repo-map.md
+contracts/glossary.md
 contracts/fidelity-tiers.md
 contracts/regular-strategy-workspace.md
 contracts/evidence-and-claims.md
@@ -66,3 +67,5 @@ packages/joseph-trading-gw/contracts/l2-vector-book-015.md
 packages/joseph-trading-gw/contracts/l2-vector-book-016.md
 packages/joseph-trading-gw/contracts/l2-vector-book-017.md
 packages/joseph-trading-gw/contracts/l2-vector-book-018.md
+.github/check_docs_graph.py
+.github/check_docs_readability.py

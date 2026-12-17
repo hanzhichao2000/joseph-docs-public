@@ -1,5 +1,12 @@
 # Execution seam protocol (joseph-exec)
 
+## TL;DR
+Scope: The execution planning seam and algorithm contract.
+Not covered: Order ownership and gateway implementation details.
+Dependencies: Shared execution types, an order owner and gateway.
+Audience: Execution algorithm and host authors.
+See [Glossary](glossary.md) for defined terms.
+
 The execution seam mediates between the order owner and an execution algorithm. See the
 [package map](repo-map.md), [order owner protocol](order-owner-protocol.md),
 [gateway protocol](trading-gateway-protocol.md) and

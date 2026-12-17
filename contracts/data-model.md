@@ -1,5 +1,12 @@
 # Data model contract (joseph-api)
 
+## TL;DR
+Scope: Shared instruments, market data, revisions and execution data types.
+Not covered: Provider implementations and execution algorithms.
+Dependencies: joseph-api supplies the shared types.
+Audience: Package authors and data consumers.
+See [Glossary](glossary.md) for defined terms.
+
 Field-level contract for the shared data model. `joseph-api` implements it; every package may import
 it; it imports no other joseph package. Missing numeric values are `float('nan')`, never `pd.NA`.
 
