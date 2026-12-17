@@ -37,7 +37,7 @@ portfolios:
 accounts:
   - {id: demo, initial_capital: 3000000}
 trading_gateway:
-  klass: gw-bar
+  klass: NaiveBarGateway
   params: {commission_bp: 1, slippage_bp: 0}
 universe:
   plugins: [futures]
@@ -59,9 +59,21 @@ dal:
     contract-observation: [example]
 ```
 
+The example uses `NaiveBarGateway`, the registration and discovery identity and default selection,
+provided by the `joseph-trading-gw-bar` distribution. `gw-bar` is the pre-migration identifier.
+Admission must check the capabilities of the instrument and account, not infer the asset from
+the shape of `universe`.
+
+Mini supports multiple explicit modules extending strategies and providers. Duplicate registrations
+are rejected before strategy or provider activation with a generic message that does not echo keys;
+later modules cannot overwrite earlier ones. `dal.sources` determines data source priority. `batch-fixture` and `cash_batch` are for tests.
+
 Futures strategy parameters cannot set capital or commissions. The gateway validates
 `trading_gateway.params` and reports effective costs. Supply the required historical
-economics via DAL. Explicit zero overrides a rate. Fill prices already include slippage.
+economics via DAL; strategies must not hard-code settlement prices, multipliers or margin rates.
+The gateway receives orders and produces execution reports, Exec handles execution algorithms,
+and Mini/OMS owns orders, whole lots, pending-order reserves, margin, mark-to-market and
+settlement. Explicit zero overrides a rate. Fill prices already include slippage.
 
 Use one allocation policy per futures account. `EqualNotional` reserves a fixed share per
 bound instance. `ActiveEqualNotional` splits the weight budget among eligible instances.
@@ -86,7 +98,23 @@ For cash, supply an instrument list as `universe`, a single registered daily ada
 supplies the review calendar and previous-close inputs. Shared strategies must review
 together. Their target weights receive equal budgets before settlement. Cash accounts
 use positive initial capital, whole units and no leverage override. This path does not
-accept cache or replay overrides.
+accept cache or replay overrides. Preserve this ETF path until an independent migration
+reconciliation passes; renaming `CashBarGateway` alone does not establish unified execution.
+
+The following cash Batch admission contract requires matching Mini and daily adapter versions;
+compatible versions are pinned to main commits, with no tagged release yet. Each `DAILY_INPUTS` entry remains a callable
+builder. Attach a synchronous `validate_cash_universe(config)` function to that callable. It receives
+a separate normalized configuration dictionary and must use an authoritative local catalog to
+confirm cash daily support for every requested instrument and any dataset restrictions. It must
+perform no data requests or credential access. Return `True` only on complete success. Missing
+hooks, exceptions and all other results fail before the builder runs. Keep the existing
+`build(config, factors, strategies, portfolios)` call and return tuple. Every strategy and benchmark
+weight key must belong to the configured universe. Registering only a DAL provider does not satisfy
+this contract.
+
+For a plain function, assign `build.validate_cash_universe = validate_cash_universe` before
+registration. A callable object can expose the same method. A wrapper must expose the check for the
+dataset it actually builds. Legacy builders without the hook must migrate before upgrading Mini.
 
 ## Weight target protocol
 

@@ -147,12 +147,13 @@ an order to its decision by `decision_id`, and a decision to its allocation by `
 
 Orders travel through a trading gateway ([protocol](../../../contracts/trading-gateway-protocol.md))
 and an order owner ([protocol](../../../contracts/order-owner-protocol.md)).
-The batch setting `trading_gateway.klass` names the gateway plugin (`gw-bar` when unset), `order_owner` names the
+The batch setting `trading_gateway.klass` names the gateway plugin (`NaiveBarGateway` when unset), `order_owner` names the
 registered order owner (`mini-reference` when unset), `execution` names the execution algorithm
 (`immediate` when unset), and `required_execution_features` lists execution features required by
 the run (empty when unset). `execution_params` is an optional mapping passed to the selected
 algorithm factory; unknown or malformed parameters and capital or commission inputs fail before
-dependent data admission. Only documented safe scalar parameters appear in `run.json`; all other
+dependent data admission. `NaiveBarGateway` is the registration and discovery identity, distributed
+as `joseph-trading-gw-bar`. The ETF `CashBarGateway` path remains until independent reconciliation passes. Only documented safe scalar parameters appear in `run.json`; all other
 parameter values are recursively redacted. The Native `twap-bar` and `twap-tick` parameters are:
 `slices` (positive platform-sized integer, default `1`), `interval_seconds` (positive finite number, default `1`),
 `deadline_offset_seconds` (non-negative finite number, default unset), and `chase_remainder`
@@ -177,8 +178,8 @@ after calendar admission when needed), and `run.json` records these settings. De
 and leave `orders.parquet` unchanged; `split` runs publish both tables and add explicit
 `logical_order_id` to `orders.parquet` so readers join decisions, logical orders, physical orders,
 remainders and fills in both directions without parsing IDs. An order row's `submitted_at` is the decision's `as_of`; `placed_at` is the
-gateway's placement clock propagated by the owner and is null for an unplaced order; a fill row's `timestamp` is the gateway's fill clock. Under `next_open` an order decided on a trading day's
-last bar is held by the gateway and filled at the next trading day's first bar on its
+gateway's placement clock propagated by the owner and is null for an unplaced order; a fill row's `timestamp` is the gateway's fill clock. Daily `next_open` requires the participation-enforcing
+`NaiveBarGateway` with `participation` in (0, 1]. An order decided on a trading day's last bar is held by the gateway and filled at the next trading day's first bar on its
 decision-time admission. The strategy declares its `decision_timing`: `same_close` is
 look-ahead-sensitive, a weight strategy may declare `next_open` instead, and a direct-quantity
 strategy accepts `same_close` only. A cancelled order's reason is the owner's when it requested the

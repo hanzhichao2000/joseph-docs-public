@@ -14,4 +14,7 @@ Short, field-level, at most 200 lines each.
   [book-016](l2-vector-book-016.md), [book-017](l2-vector-book-017.md),
   [book-018](l2-vector-book-018.md).
 
-The bar gateway `gw-bar` passes the bar class; the tick kernel is admitted after passing all vectors.
+The bar gateway `NaiveBarGateway` passes the bar class; the tick kernel is admitted after passing all vectors.
+
+The registration and discovery identity is `NaiveBarGateway`, distributed as
+`joseph-trading-gw-bar`. See the protocol for admission boundaries.
