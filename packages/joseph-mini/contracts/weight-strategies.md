@@ -4,10 +4,13 @@
 
 The named-account configuration below requires a matching Mini build. JSON and YAML use
 the same model. Set both inclusive dates in the configuration or pass both on the command line.
-Declare named `portfolios`, `accounts` and `strategies`. Every strategy references a portfolio.
-Omit `account` only when exactly one account exists. Use distinct strategy IDs for the same
-rule on different accounts. The old singular portfolio block and account commission fields
-are rejected.
+Declare named `portfolios`, `accounts` and `strategies`. Each strategy references a portfolio
+and explicitly lists one declared account ID as `accounts: [demo]`, even if only one account
+exists. Omitted, null, non-list, empty, duplicate or unknown account references, the old singular
+`account` key, and mixed old and new keys are rejected before data access. Multiple valid account
+IDs in one strategy raise `NotImplemented` before data access. Use distinct strategy IDs for
+independent runs on different accounts. The old singular portfolio block and account commission
+fields are rejected.
 
 An account has an ID, initial capital and optional kind (default `virtual`). A `physical`
 account is a local simulation only. In the execution environment, map its logical ID to a
@@ -44,7 +47,7 @@ strategies:
   - id: strategy-1
     klass: ExampleWeights
     portfolio: equal
-    account: demo
+    accounts: [demo]
     params: {primary_instrument: 'CFFEX.IF*1', weight: 0.6}
 dal:
   sources:
@@ -115,6 +118,41 @@ quantity subject to engine constraints. A null selection produces a null univers
 weight targets are built for that day. A target whose resolved contract has no bar at its decision
 time, or whose built target carries no contract, is visible as a gap in the allocation table; a built
 target that names a contract without a quantity is an error.
+
+## Optional composite decisions
+
+A compatible weight strategy can implement `decide_composite(as_of, data)` alongside the
+required `decide`. When present, Mini calls the composite hook at each admitted clock event.
+It returns an ordered sequence of mappings with exactly `signal`, `as_of`, `selector`, and
+`weight`: a nonempty signal ID, an aware timestamp equal to the decision instant, an instrument
+reference, and a finite numeric weight. For example, a strategy can return
+`[{"signal": "fast", "as_of": as_of, "selector": "CFFEX.IF%1", "weight": 0.4},
+ {"signal": "slow", "as_of": as_of, "selector": "CFFEX.IF%1", "weight": -0.1}]`.
+It records one decision per contribution if recording decisions.
+
+Declare the ordered `primary_instrument` and optional unique tuple `additional_instruments` on
+the strategy; additional instruments require the composite hook. Every selector needs an
+activated Universe filter. Each instrument resolves independently before decisions, using the
+previous session's admitted catalog and needed observations at the day's cutoff. For fixed
+composite legs Mini also admits catalog evidence: explicitly declare a unique nonempty
+`catalog_products` tuple when needed; all-fixed declarations default to `products`, while mixed
+declarations can use the dynamic selectors' catalog scopes. Those scopes must actually cover
+each fixed contract. A fixed contract must have one unambiguous eligible catalog match, known
+by the cutoff, listed by the previous session and not expired on the replay day. This catalog
+requirement is specific to composite fixed legs; the ordinary single fixed path remains as above.
+
+Mini resolves each contribution against its snapshot and visible product evidence, then combines
+only the same contract at the same instant and allocates once per resulting contract. Different
+contracts remain separate even within one product. Allocation uses the instance's account share;
+this does not net orders or combine separate strategy instances or accounts. Duplicate signal
+contributions to one contract, missing or ambiguous mappings, conflicting authority, unavailable
+or late evidence, absent prices, invalid sizing inputs and invalid builder results fail the run.
+Multiple declared instruments require every resolution to succeed. The output retains each
+contribution and its selection evidence; see [batch results](batch-results.md).
+
+This optional path requires compatible Mini and Alpha builds providing `SignalTarget`,
+`compose_targets` and `build_composite_targets`; an older Alpha dependency without these APIs
+cannot execute it. Ordinary single-target strategies do not need the composite hook.
 
 Direct-quantity strategies retain their existing protocol: `prepare` maps replay dates to callables
 that receive positions and return replay days containing quantity opportunities and settlement
