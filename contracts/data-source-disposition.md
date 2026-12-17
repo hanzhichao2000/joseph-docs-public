@@ -1,5 +1,12 @@
 # Data source disposition
 
+## TL;DR
+Scope: Source datasets, revision records and their stated status.
+Not covered: A guarantee that every source is claim-grade.
+Dependencies: DAL revisions and source qualification.
+Audience: Data consumers evaluating source suitability.
+See [Glossary](glossary.md) for defined terms.
+
 Every source produces revisions in the host's record shape (capability id, version, source,
 revision id, content digest, receipt plus immutable relative-path file list with per-file
 digests). Engines read revisions, never live sources, for replay.

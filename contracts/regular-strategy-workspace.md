@@ -1,5 +1,12 @@
 # Regular strategy workspace contract
 
+## TL;DR
+Scope: The target regular strategy workspace contract.
+Not covered: Pilot exploration and claims of current support.
+Dependencies: Configuration, admitted data, execution traces and results.
+Audience: Strategy workspace authors and reviewers.
+See [Glossary](glossary.md) for defined terms.
+
 This document describes the target form for a Joseph regular strategy research workspace. It is not
 a claim that every current component already supports it.
 

@@ -1,5 +1,12 @@
 # Evidence and claims
 
+## TL;DR
+Scope: Evidence records and claim labels.
+Not covered: Publication of private evidence.
+Dependencies: Revision identifiers, repository versions and qualified inputs.
+Audience: Readers assessing evidence and claims.
+See [Glossary](glossary.md) for defined terms.
+
 - Evidence attaches to GitHub Issues as run manifests: revision ids, participating repository SHAs,
   CI run URL, and the issue it is posted to. Bulky artifacts are CI artifacts with bounded
   retention.

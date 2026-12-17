@@ -1,5 +1,12 @@
 # Dependency direction
 
+## TL;DR
+Scope: Permitted import and plugin dependency directions.
+Not covered: Implementation details of individual plugins.
+Dependencies: Shared models, hosts and injected ports.
+Audience: Package and plugin authors.
+See [Glossary](glossary.md) for defined terms.
+
 - Imports flow one way: models → dal → backtest → execution → strategies. New reverse imports are
   rejected by a guard test.
 - The exception list only shrinks. Every exception names its owning issue and removal condition.

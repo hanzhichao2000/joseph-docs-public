@@ -1,5 +1,12 @@
 # Package map (target)
 
+## TL;DR
+Scope: Public package roles and explicit delegation relationships.
+Not covered: A complete import graph or availability guarantee.
+Dependencies: Public package contracts and plugin boundaries.
+Audience: Readers choosing Joseph components.
+See [Glossary](glossary.md) for defined terms.
+
 ## Copilot and optional services
 
 Joseph Copilot is the free entry point for both public users and
@@ -30,11 +37,32 @@ been announced.
 | joseph-api | public | shared data model and API: Instrument/Future/Option/Exchange, bar/tick/settlement/margin/fee DTOs, revision record DTOs, canonical `OrderCommand`, `LogicalOrder`, `PhysicalOrder`, `OrderBookSnapshot`, `ExecutionReport` | nothing (bottom of the DAG) |
 | joseph-dal (host + plugins) | public | data boundary, capabilities, preflight, revisions; Universe filter plugins (`joseph_dal.universe_filters` entry points) and their admitted input contracts: the daily main-contract selection from admitted previous-session inputs | configured providers such as cnequity, akshare and vn.py |
 | joseph-alpha (host + alpha-lite) | public | factor/model/strategy definitions, batch and incremental backends | the built-in reference backend or a compatible optional backend |
-| joseph-mini | public | generic trading core and reference order owner: runtime, portfolio, account, OMS, hard-risk, day-engine, and the `joseph_mini.oms` order owner contract submodule (`joseph_oms.owners` discovery, guards, admission vectors); no strategy-specific code | DAL revisions and Universe filter plugins; injects `joseph-exec` planning port and `joseph-trading-gw` checked session into the active order owner; single JO execution authority |
+| joseph-mini | public | generic trading core and reference order owner: runtime, portfolio, account, OMS, hard-risk, day-engine, and the `joseph_mini.oms` order owner contract submodule (`joseph_oms.owners` discovery, guards, admission vectors); no strategy-specific code | joseph-dal revisions and Universe filter plugins; injects `joseph-exec` planning port and `joseph-trading-gw` checked session into the active order owner; single JO execution authority |
 | joseph-pilot | public | experiment layer on open-source packages only (pluggable engines, notebooks); example and textbook strategy replications with a cited `SOURCE.md`; never a proprietary strategy | open-source engines; unrelated to the trading core |
 | joseph-exec (host + immediate) | public | execution seam: host and reference algorithm `immediate`; the host injects the planning port into the order owner, and algorithms import no order owner | joseph-api only |
 | joseph-trading-gw (host + gw-bar) | public | trading gateway: the session the order owner calls, the plugin protocol, entry-point discovery; `gw-bar` fills from bars and holds a `next_open` order across a session boundary | joseph-api only; venue adapters are plugin repositories (undecided) |
 | joseph-copilot | public | free Copilot entry: offline CLI and Skill for generic paired evaluation, a synthetic demo, and optional standard Mini batch evaluation | pandas/numpy; optional joseph-mini and joseph-dal extras |
+
+The graph shows only package names explicitly mentioned in the delegation column.
+
+```mermaid
+flowchart TD
+joseph-api
+joseph-dal
+joseph-alpha
+joseph-mini
+joseph-pilot
+joseph-exec
+joseph-trading-gw
+joseph-copilot
+joseph-mini --> joseph-dal
+joseph-mini --> joseph-exec
+joseph-mini --> joseph-trading-gw
+joseph-exec --> joseph-api
+joseph-trading-gw --> joseph-api
+joseph-copilot --> joseph-mini
+joseph-copilot --> joseph-dal
+```
 
 ## Dependency boundaries
 
