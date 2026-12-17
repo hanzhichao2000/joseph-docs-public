@@ -10,7 +10,7 @@ See [Glossary](glossary.md) for defined terms.
 | Tier | Engine | Guarantees | Claim label |
 |---|---|---|---|
 | pilot | open-source experiment engine on a pinned revision | none from the platform profile; experiment accounting only | hypothesis_only |
-| day | joseph-mini day-engine with the bar gateway `gw-bar` | full platform profile at bar fidelity | claim-grade with a qualified source |
+| day | joseph-mini day-engine with the bar gateway `NaiveBarGateway` | full platform profile at bar fidelity | claim-grade with a qualified source |
 | tick | the private tick kernel via mini's contract | simulator invariants (shared liquidity budget, determinism) | claim-grade; private evidence only |
 | live | a venue adapter of `joseph-trading-gw`; none is planned | account, HALT, single execution authority | live evidence |
 

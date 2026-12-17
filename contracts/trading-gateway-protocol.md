@@ -12,7 +12,8 @@ Companion contracts: [data model](data-model.md), [repo map](repo-map.md),
 [L2 snapshot simulator](../packages/joseph-trading-gw/contracts/l2-snapshot-simulator.md).
 
 How an order owner hands orders to a gateway and reads what happened to them. `joseph-trading-gw`
-implements the host side; `gw-bar`, a distribution in the same repository, is the first plugin.
+implements the host side; the bar plugin is distributed as `joseph-trading-gw-bar` and uses
+`NaiveBarGateway` for registration and discovery. `gw-bar` is the pre-migration identifier.
 
 ## Terms
 
@@ -65,7 +66,7 @@ command from its own order; intent fields stay on the owner's side.
 `ExecutionReport` is a DTO of `joseph-api`: `report_id`, `order_id`, `kind`, `gateway_id`,
 `venue_clock`, `reason`, and on a fill `price`, `quantity`, `trading_day`.
 
-| Kind | Meaning | Venue clock from `gw-bar` |
+| Kind | Meaning | Venue clock from `NaiveBarGateway` |
 | --- | --- | --- |
 | `received` | the gateway took the command | the command's `as_of` |
 | `placed` | the order was placed | `as_of` for `same_close`; the fill bar's close for `next_open` |
@@ -142,12 +143,17 @@ bar's trading day back.
 - Neither the host package nor an owner imports a plugin module; each carries a test that fails on
   such an import.
 
+Batch uses `NaiveBarGateway` as the selected default and in execution protocol admission and safe run
+output. Admission checks instrument and account capabilities rather than
+inferring assets from a Universe container. The existing ETF `CashBarGateway` path remains until
+independent migration reconciliation passes; a rename alone does not unify execution.
+
 ## Layering with the L2 snapshot simulator contract
 
 | Concern | Authority | Who implements it |
 | --- | --- | --- |
 | who owns orders; commands and reports; clocks; plugin discovery; placement | this contract | every gateway |
-| how an order is matched against a book or a bar; the vectors | [L2 snapshot simulator contract](../packages/joseph-trading-gw/contracts/l2-snapshot-simulator.md) | `gw-bar` passes the bar class; the tick kernel passes all |
+| how an order is matched against a book or a bar; the vectors | [L2 snapshot simulator contract](../packages/joseph-trading-gw/contracts/l2-snapshot-simulator.md) | `NaiveBarGateway` passes the bar class; the tick kernel passes all |
 
 ## Resting limit capability
 

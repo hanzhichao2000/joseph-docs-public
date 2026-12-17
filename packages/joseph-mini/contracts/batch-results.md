@@ -147,12 +147,13 @@ an order to its decision by `decision_id`, and a decision to its allocation by `
 
 Orders travel through a trading gateway ([protocol](../../../contracts/trading-gateway-protocol.md))
 and an order owner ([protocol](../../../contracts/order-owner-protocol.md)).
-The batch setting `trading_gateway.klass` names the gateway plugin (`gw-bar` when unset), `order_owner` names the
+The batch setting `trading_gateway.klass` names the gateway plugin (`NaiveBarGateway` when unset), `order_owner` names the
 registered order owner (`mini-reference` when unset), `execution` names the execution algorithm
 (`immediate` when unset), and `required_execution_features` lists execution features required by
 the run (empty when unset). `execution_params` is an optional mapping passed to the selected
 algorithm factory; unknown or malformed parameters and capital or commission inputs fail before
-dependent data admission. Only documented safe scalar parameters appear in `run.json`; all other
+dependent data admission. `NaiveBarGateway` is the registration and discovery identity, distributed
+as `joseph-trading-gw-bar`. The ETF `CashBarGateway` path remains until independent reconciliation passes. Only documented safe scalar parameters appear in `run.json`; all other
 parameter values are recursively redacted. The Native `twap-bar` and `twap-tick` parameters are:
 `slices` (positive platform-sized integer, default `1`), `interval_seconds` (positive finite number, default `1`),
 `deadline_offset_seconds` (non-negative finite number, default unset), and `chase_remainder`
