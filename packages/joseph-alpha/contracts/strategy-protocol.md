@@ -37,8 +37,35 @@ implicit symbol interpretation: declare homogeneous `granularity="asset"`, `"pro
 `"contract"`, or provide complete `FuturesIdentity` mappings and an aware `as_of`, without
 a granularity declaration. Each identity states kind, product, executable contract and that
 instant. Futures scores are rekeyed to contracts; equal aliases collapse, distinct contracts
-remain distinct. Missing or stale identities, conflicting product mappings or alias scores,
-and conflicting risk values are rejected. No symbol spelling determines identity.
+remain distinct. Missing or stale identities and conflicting product mappings or alias scores
+are rejected. Granularity is the caller's assertion, not inferred from symbol spelling: use
+`asset` only for independently known non-futures assets; do not classify unknown futures as assets.
+
+With identities, `long_short_weights` aligns its optional `risk` internally using the same
+identities and `as_of`; it rejects incomplete keys and conflicting alias values. `TopK.select`
+and `positive_top_k` accept no risk input. Their caller must align risk separately before a
+risk-based portfolio uses the returned contract keys. For example:
+
+```python
+from datetime import datetime, timezone
+from joseph_alpha.identity import FuturesIdentity, align_futures_scores
+from joseph_alpha.portfolio import positive_top_k, inverse_volatility_weight
+
+now = datetime(2025, 1, 2, tzinfo=timezone.utc)
+scores = {"A": 2.0, "A1": 2.0, "B1": 1.0}
+identities = {"A": FuturesIdentity("product", "A", "A1", now),
+              "A1": FuturesIdentity("contract", "A", "A1", now),
+              "B1": FuturesIdentity("contract", "B", "B1", now)}
+risk = {"A": 0.2, "A1": 0.2, "B1": 0.4}
+selected = positive_top_k(list(scores.items()), 2, identities=identities, as_of=now)
+aligned_risk = align_futures_scores(risk, identities, as_of=now)
+weights = inverse_volatility_weight(selected, aligned_risk)  # A1: 2/3, B1: 1/3
+```
+
+Use the same complete identity mapping and instant for scores and risk. Alignment rejects
+missing risk keys and conflicting risk values for aliases; the portfolio also rejects missing,
+non-finite or nonpositive volatility for a selected contract. `TopK.select` has the same
+separate risk-alignment responsibility.
 
 `SignalTarget(signal, as_of, contract, weight)` and `compose_targets` combine finite weights
 only for the same instant and contract while retaining contributions. Duplicate signal, instant
