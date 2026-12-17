@@ -1,14 +1,13 @@
 # Strategy account binding (joseph-mini)
 
-Status: in Mini from v0.6.1. Companion contracts: [batch results](batch-results.md),
+The binding hook dates from Mini v0.6.1. Named accounts require a matching build. See [batch results](batch-results.md),
 [trading gateway protocol](../../../contracts/trading-gateway-protocol.md).
 
 ## Purpose
 
-A strategy that reports target quantities itself has to size them on an account. Capital and
-commission live in the batch configuration's `portfolio`, and a strategy declares neither. So that
-such a strategy does not size on a number of its own, the batch hands it its share of the account
-before it plans a session or admits data.
+A direct-quantity strategy sizes orders on a share of its account. Set capital in
+`accounts` and provide pricing inputs to the gateway. The batch supplies the strategy's
+share before planning sessions or admitting data.
 
 ## Who is bound
 
@@ -22,7 +21,7 @@ before it plans a session or admits data.
 
 | Argument | Meaning |
 | --- | --- |
-| `share` | the account's capital over the number of configured strategy instances, in the account's currency units |
+| `share` | the account's capital over the number of strategy instances bound to that account, in the account's currency units |
 
 Nothing else. The account object and the commission schedule are the host's and are never handed
 to a strategy.
@@ -48,4 +47,4 @@ strategy corrects by scaling.
 ## Transitional
 
 The method is read by name; it is not part of the `Strategy` protocol. It exists so that
-strategies written before capital moved into `portfolio` keep sizing on the right amount.
+strategies written before capital moved into `accounts` keep sizing on the right amount.

@@ -2,17 +2,25 @@
 
 ## Configuration
 
-Batch accepts JSON or YAML. Configure plugins, inclusive `start` and `end` dates, a portfolio,
-strategy instances, and DAL sources for every demand. Both dates may instead be supplied together
-on the command line. The portfolio contains exactly one account with nonnegative `initial_capital`,
-a `commission` schedule (`rate` and `fixed_per_lot`, both defaulting to zero), and an optional
-`kind` (`virtual`, the default, or `physical`). Its allocation policy is `equal_notional`.
+The named-account configuration below requires a matching Mini build. JSON and YAML use
+the same model. Set both inclusive dates in the configuration or pass both on the command line.
+Declare named `portfolios`, `accounts` and `strategies`. Every strategy references a portfolio.
+Omit `account` only when exactly one account exists. Use distinct strategy IDs for the same
+rule on different accounts. The old singular portfolio block and account commission fields
+are rejected.
 
-A weight strategy names a `primary_instrument`: a fixed contract or a selector ending in `%1`,
-`@1`, `$1`, or `*1`. A selector requires an activated DAL Universe filter plugin. When `universe`
+An account has an ID, initial capital and optional kind (default `virtual`). A `physical`
+account is a local simulation only. In the execution environment, map its logical ID to a
+unique simulator name in the JSON object `JOSEPH_MINI_SIMULATED_ROUTES`. Missing or duplicate
+bindings fail before market data is read. Do not supply credentials or broker identifiers.
+Keep routes out of configuration and results.
+
+A weight strategy names a `primary_instrument`: a fixed contract or a ranked selector such as
+`%1`, `@1`, `$1`, or `*2`. Use a positive rank supported by the strategy and its filter. A selector requires an activated DAL Universe filter plugin. When `universe`
 is declared, `plugins` must list at least one plugin, and `filters` may configure only activated
 plugins. The futures filter optionally accepts `min_volume`, `min_open_interest`, and
-`min_days_before_expiry`.
+`min_days_before_expiry`. Use `min_sessions_before_expiry` with an admitted trading calendar
+for a session-based threshold. Conflicting aliases of a single contract fail selection.
 
 The following illustrates the configuration shape. The plugin, class and provider names are
 placeholders; configure actual registered plugins and sources for the strategy's own demands too.
@@ -21,31 +29,61 @@ placeholders; configure actual registered plugins and sources for the strategy's
 plugins: [example_strategy, example_provider]
 start: '2025-01-02'
 end: '2025-01-03'
-portfolio:
-  accounts:
-    - initial_capital: 3000000
-      commission: {rate: 0.0001, fixed_per_lot: 0}
-  allocation: equal_notional
+portfolios:
+  - {id: equal, klass: EqualNotional}
+accounts:
+  - {id: demo, initial_capital: 3000000}
+trading_gateway:
+  klass: gw-bar
+  params: {commission_bp: 1, slippage_bp: 0}
 universe:
   plugins: [futures]
   filters:
     futures: {min_volume: 100, min_open_interest: 100, min_days_before_expiry: 5}
 strategies:
-  - klass: ExampleWeights
+  - id: strategy-1
+    klass: ExampleWeights
+    portfolio: equal
+    account: demo
     params: {primary_instrument: 'CFFEX.IF*1', weight: 0.6}
 dal:
   sources:
     trading_calendar: [example]
+    execution-costs: [example]
     contract-bars-5m: [example]
     contract-day: [example]
     contract-catalog: [example]
     contract-observation: [example]
 ```
 
-A strategy entry supplies `klass` and optional `params`, not money. Parameters declaring capital,
-commission, or `fixed_per_lot` are rejected, as are strategy instances declaring `initial_capital`
-or `commission_config`. The account's commission applies to replay. Equal-notional divides initial
-capital equally by the number of configured strategy instances, including direct-quantity instances.
+Futures strategy parameters cannot set capital or commissions. The gateway validates
+`trading_gateway.params` and reports effective costs. Supply the required historical
+economics via DAL. Explicit zero overrides a rate. Fill prices already include slippage.
+
+Use one allocation policy per futures account. `EqualNotional` reserves a fixed share per
+bound instance. `ActiveEqualNotional` splits the weight budget among eligible instances.
+Each futures strategy has an independent execution ledger. A shared physical simulation
+rejects overlapping or unverified product sets. There is no same-contract order netting.
+The reference owner uses whole lots and allows a positive account `leverage_limit`.
+Only a virtual futures simulation may request `fractional_diagnostic: true`.
+Before opening, reserve losses per position and costs of remaining pending orders.
+Unsettled gains on one position cannot fund another.
+
+## Factor and cash inputs
+
+A named factor has `id`, `klass` and optional `params`. Install compatible Alpha components.
+A futures strategy consuming a factor implements `bind_factors(registry)`.
+For `ExternalForecast`, select `model_id` and `horizon` and supply a CSV `path` relative
+to the configuration. Columns are `date,available_at,symbol,score,horizon,model_id,fold`.
+Reject duplicate model, symbol, horizon and date keys, even across folds. Use the trading
+calendar to check that availability is known by decision time and strictly before entry.
+
+For cash, supply an instrument list as `universe`, a single registered daily adapter under
+`dal.sources.daily_bars`, and `CashBarGateway` with next-close execution. The adapter
+supplies the review calendar and previous-close inputs. Shared strategies must review
+together. Their target weights receive equal budgets before settlement. Cash accounts
+use positive initial capital, whole units and no leverage override. This path does not
+accept cache or replay overrides.
 
 ## Weight target protocol
 
@@ -82,7 +120,7 @@ Direct-quantity strategies retain their existing protocol: `prepare` maps replay
 that receive positions and return replay days containing quantity opportunities and settlement
 inputs. Their target quantities are not sized by the portfolio; the batch binds each
 direct-quantity instance to its share of the account before planning
-([strategy account binding](strategy-binding.md)), and the account's commission funds its replay.
+([strategy account binding](strategy-binding.md)), and the gateway prices the fills.
 Keep the strategy, data revision, economics, execution and Bar gateway fixed when switching
 `order_owner` from `mini-reference` to a compatible [weight-target owner](../../../contracts/order-owner-protocol.md#weight-target-admission).
 Compare allocations, orders, fills, fees, positions and equity. Owners can apply different
