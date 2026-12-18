@@ -10,9 +10,14 @@ independently and select the DAL provider explicitly for the input demand; a pac
 select a provider or establish its coverage.
 
 Dynamic futures rolls, multi-instrument historical windows and corporate actions are not complete
-on this path. The old cash path has not been retired.
+on this path. Full multi-strategy and benchmark curve reconciliation is not complete. The old
+cash path has not been retired.
 
 ## One execution path
+
+This section describes the target contract and proposed behavior, not a claim that every
+capability below is currently implemented. In particular, historical contract costs, dividend
+and split handling, and dynamic rolls remain subject to implementation and qualification.
 
 Both runs use the same Batch parser and plugins, DAL admission and trading calendar.
 Alpha combines strategy targets sharing an account before Mini budgets that account once.
