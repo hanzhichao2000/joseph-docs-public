@@ -38,6 +38,7 @@ packages/joseph-mini/adr/README.md
 packages/joseph-mini/architecture/README.md
 packages/joseph-mini/contracts/README.md
 packages/joseph-mini/contracts/batch-results.md
+packages/joseph-mini/contracts/daily-close.md
 packages/joseph-mini/contracts/strategy-binding.md
 packages/joseph-mini/contracts/weight-strategies.md
 packages/joseph-pilot/README.md
