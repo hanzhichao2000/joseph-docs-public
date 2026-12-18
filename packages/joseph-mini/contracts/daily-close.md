@@ -104,3 +104,11 @@ following session close. Verify released margin and a flat position.
 
 The existing cash CLI, gateway and result writers remain supported. Historical cash results
 remain readable under their original contract; they do not use the futures manifest reader.
+
+Retiring them requires all of the following first. Run both examples with the old cash entry
+blocked. Trace both through the same engine and gateway interfaces. Compare daily targets,
+orders, reports, holdings, funds and settlements with the expected ledgers. Then migrate all
+active consumers, including benchmark readers and examples, and reconcile independently day by
+day against the historical cash ledger. Only then remove the separate cash CLI, loops, quote
+gateway registration and result writers. Preserve historical files for reading only. Keep a
+single configuration format throughout.
