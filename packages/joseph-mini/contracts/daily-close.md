@@ -1,9 +1,11 @@
 # Daily close for ETFs and futures
 
-**Proposed Batch contract.** The examples below describe acceptance tests for a future build.
-Current ETF runs use [the cash adapter and CashBarGateway](weight-strategies.md#factor-and-cash-inputs).
-Current futures weight strategies support [same_close and next_open](batch-results.md).
-A gateway that accepts a daily close order alone does not establish support in Batch.
+**Partially implemented Batch contract.** Mini supports `next_close` for a single ETF
+and for a single fixed futures contract, subject to the respective daily strategy and account
+constraints. The gateway applies configured slippage to fill prices; Mini updates funds and
+positions from actual execution reports. The broader capabilities and acceptance examples
+below remain proposed. The existing [cash adapter and CashBarGateway](weight-strategies.md#factor-and-cash-inputs)
+remain in use until the retirement conditions below are met.
 
 ## One execution path
 
