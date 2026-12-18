@@ -5,7 +5,16 @@ and for a single fixed futures contract, subject to the respective daily strateg
 constraints. The gateway applies configured slippage to fill prices; Mini updates funds and
 positions from actual execution reports. The broader capabilities and acceptance examples
 below remain proposed. The existing [cash adapter and CashBarGateway](weight-strategies.md#factor-and-cash-inputs)
-remain in use until the retirement conditions below are met.
+remain in use until the retirement conditions below are met. The unified path has been
+exercised on real data only as a single-instrument, short engineering window; this is not
+research acceptance or a claim of broader historical coverage. Pin each dependency independently
+and select the DAL provider explicitly for the input demand; a package pin does not select a
+provider or establish its coverage.
+
+Dynamic futures rolls, multi-instrument historical windows, corporate actions and the full
+13-curve scope are not complete on this path. The old cash engine has not been retired.
+An offline strategy diagnostic with corrected fees is diagnostic only; it does not establish
+research performance, source independence or acceptance.
 
 ## One execution path
 
