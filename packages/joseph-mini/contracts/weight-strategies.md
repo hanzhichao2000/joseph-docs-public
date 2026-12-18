@@ -93,13 +93,13 @@ to the configuration. Columns are `date,available_at,symbol,score,horizon,model_
 Reject duplicate model, symbol, horizon and date keys, even across folds. Use the trading
 calendar to check that availability is known by decision time and strictly before entry.
 
-For cash, supply an instrument list as `universe`, a single registered daily adapter under
+The current cash path uses an instrument list as `universe`, a single registered daily adapter under
 `dal.sources.daily_bars`, and `CashBarGateway` with next-close execution. The adapter
 supplies the review calendar and previous-close inputs. Shared strategies must review
 together. Their target weights receive equal budgets before settlement. Cash accounts
 use positive initial capital, whole units and no leverage override. This path does not
-accept cache or replay overrides. Preserve this ETF path until an independent migration
-reconciliation passes; renaming `CashBarGateway` alone does not establish unified execution.
+accept cache or replay overrides. See the [proposed daily close contract](daily-close.md)
+for the shared execution path and the independent reconciliation required before retirement.
 
 The following cash Batch admission contract requires matching Mini and daily adapter versions;
 compatible versions are pinned to main commits, with no tagged release yet. Each `DAILY_INPUTS` entry remains a callable
