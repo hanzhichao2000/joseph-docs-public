@@ -153,7 +153,7 @@ registered order owner (`mini-reference` when unset), `execution` names the exec
 the run (empty when unset). `execution_params` is an optional mapping passed to the selected
 algorithm factory; unknown or malformed parameters and capital or commission inputs fail before
 dependent data admission. `NaiveBarGateway` is the registration and discovery identity, distributed
-as `joseph-trading-gw-bar`. See the [proposed ETF transition](daily-close.md) for retirement conditions. Only documented safe scalar parameters appear in `run.json`; all other
+as `joseph-trading-gw-bar`. See [daily close compatibility](daily-close.md#cash-compatibility). Only documented safe scalar parameters appear in `run.json`; all other
 parameter values are recursively redacted. The Native `twap-bar` and `twap-tick` parameters are:
 `slices` (positive platform-sized integer, default `1`), `interval_seconds` (positive finite number, default `1`),
 `deadline_offset_seconds` (non-negative finite number, default unset), and `chase_remainder`
