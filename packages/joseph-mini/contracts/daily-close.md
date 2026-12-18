@@ -3,11 +3,21 @@
 **Partially implemented Batch contract.** Mini supports `next_close` for a single ETF
 and for a single fixed futures contract, subject to the respective daily strategy and account
 constraints. The gateway applies configured slippage to fill prices; Mini updates funds and
-positions from actual execution reports. The broader capabilities and acceptance examples
+positions from actual execution reports. The broader capabilities and synthetic examples
 below remain proposed. The existing [cash adapter and CashBarGateway](weight-strategies.md#factor-and-cash-inputs)
-remain in use until the retirement conditions below are met.
+remain supported. Capability support does not establish research acceptance. Pin each dependency
+independently and select the DAL provider explicitly for the input demand; a package pin does not
+select a provider or establish its coverage.
+
+Dynamic futures rolls, multi-instrument historical windows and corporate actions are not complete
+on this path. Full multi-strategy and benchmark curve reconciliation is not complete. The old
+cash path has not been retired.
 
 ## One execution path
+
+This section describes the target contract and proposed behavior, not a claim that every
+capability below is currently implemented. In particular, historical contract costs, dividend
+and split handling, and dynamic rolls remain subject to implementation and qualification.
 
 Both runs use the same Batch parser and plugins, DAL admission and trading calendar.
 Alpha combines strategy targets sharing an account before Mini budgets that account once.
@@ -90,11 +100,15 @@ to one lot. Signal entry after T closes. Fill at the next session close and mark
 at a distinct settlement price. Signal zero exposure after that close and exit at the
 following session close. Verify released margin and a flat position.
 
-## Retirement conditions
+## Cash compatibility
 
-First run both examples with the old cash entry blocked. Trace both through the same engine
-and gateway interfaces. Compare daily targets, orders, reports, holdings, funds and settlements
-with the expected ledgers. Then migrate all active consumers, including benchmark readers
-and examples, and reconcile independently day by day against the historical cash ledger.
-Only then remove the separate cash CLI, loops, quote gateway registration and result writers.
-Preserve historical files for reading only. Keep a single configuration format throughout.
+The existing cash CLI, gateway and result writers remain supported. Historical cash results
+remain readable under their original contract; they do not use the futures manifest reader.
+
+Retiring them requires all of the following first. Run both examples with the old cash entry
+blocked. Trace both through the same engine and gateway interfaces. Compare daily targets,
+orders, reports, holdings, funds and settlements with the expected ledgers. Then migrate all
+active consumers, including benchmark readers and examples, and reconcile independently day by
+day against the historical cash ledger. Only then remove the separate cash CLI, loops, quote
+gateway registration and result writers. Preserve historical files for reading only. Keep a
+single configuration format throughout.
