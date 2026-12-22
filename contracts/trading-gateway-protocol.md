@@ -143,16 +143,11 @@ bar's trading day back.
 ## Estimation snapshots
 
 A plugin may implement `snapshot_estimates(symbols=..., trading_day=..., at=...)`. The session
-forwards that request and returns a read-only estimation snapshot scoped to one decision and its
-symbols. A plugin without the optional operation fails explicitly when a snapshot is requested.
-
-The snapshot freezes the required price, commission, rounding, cost values and Decimal context.
-It retains no owner, mutable day context, session or plugin and performs no order or accounting
-side effects. Price and
-continuous-quantity fee calculations are deterministic, including previously unseen parameters.
-A new decision uses a new snapshot without changing an earlier one. Bar snapshots use the same
-slippage, fee and rounding calculations as live bar estimates; requests outside the declared scope
-fail instead of reading a live cost source.
+returns a read-only snapshot scoped to one decision and its symbols, and rejects unsupported plugins.
+The snapshot freezes price, commission, rounding, cost values and Decimal context, retains no owner,
+mutable day context, session or plugin, and has no order or accounting side effects. Price and
+continuous-fee calculations are deterministic for unseen parameters and match live bar estimates.
+A new decision refreshes the snapshot; out-of-scope requests never read a live cost source.
 
 ## Discovery
 
