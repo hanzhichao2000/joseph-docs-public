@@ -28,8 +28,9 @@ information available in the decision's as-of view (`context.data`), and the sin
 A `PlannedOrder` carries the logical order for one leg of a decision: `command` (`OrderCommand`
 with the host-assigned logical identifier), `decision_id` and `leg`. The corresponding shared
 records in `joseph-api` are `LogicalOrder` and `PhysicalOrder` (see [data model](data-model.md)).
-A `ChildOrder` carries `symbol`, `side`, `offset`, `type`, `quantity`, `price`, `timing`, `as_of`,
-`after`, plus optional physical `order_id`, `logical_order_id` and `deadline`. The algorithm
+A `ChildOrder` carries `symbol`, `side`, `offset`, `type`, `quantity`, `price`, `as_of`,
+`after`, plus optional physical `order_id`, `logical_order_id` and `deadline`. It carries no fill
+policy: gateway session configuration owns matching time, independently of the decision clock. The algorithm
 assigns each physical order's `order_id` deterministically from its inputs without using venue
 identifiers; the link to its logical order is `logical_order_id`, never parsed from either ID.
 

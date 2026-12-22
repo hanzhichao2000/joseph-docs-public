@@ -38,7 +38,7 @@ accounts:
   - {id: demo, initial_capital: 3000000}
 trading_gateway:
   klass: NaiveBarGateway
-  params: {commission_bp: 1, slippage_bp: 0}
+  params: {fill_timing: next_open, commission_bp: 1, slippage_bp: 0}
 universe:
   plugins: [futures]
   filters:
