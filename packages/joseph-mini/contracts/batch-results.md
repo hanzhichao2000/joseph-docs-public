@@ -48,8 +48,8 @@ which every `receipt_ref` is expanded to its inline `receipt` payload.
 (`cli` or `config`) and `run: "run.json"`. Each instance entry records `instance_id`, registered
 `klass`, `decision_timing`, `look_ahead_sensitive`, `provenance` and a `files` mapping relative to
 the manifest; `v2` and `v3` entries also record `decisions_recorded`. IDs follow configuration
-order. Two instances of the same class have different IDs. A `same_close` decision uses the same
-close for signal and execution and is marked look-ahead-sensitive.
+order. Two instances of the same class have different IDs. Decision-layer metadata, not the fill policy,
+marks a `same_close` decision look-ahead-sensitive and stays fixed for equivalent decisions across fill policies.
 
 A `v3` manifest adds a top-level `receipts` object mapping canonical receipt keys to admitted
 revision receipt documents. Provenance entries replace repeated inline `receipt` objects with
@@ -97,7 +97,7 @@ or PASSWORD is replaced by `[REDACTED]`.
 
 | File per instance | Fields |
 | --- | --- |
-| `summary.json` | `terminal_equity`, `total_fees`, `fill_count` over all replayed days |
+| `summary.json` | `terminal_equity`, `total_fees`, `fill_count` over all replayed days; deterministic `warnings` list, including `window_end_open_positions` with every retained position's `symbol`, `direction` and `quantity`, or an empty list |
 | `daily.parquet` | `trading_date`, `equity`, `settlement_pnl`, `account_margin`, `fees`, `fill_count` at daily settlement |
 | `fills.parquet` | `trading_date`, `timestamp`, `fill_id`, `order_id`, `symbol`, `side`, `offset`, `fill_price`, `fill_quantity`, `fee`, nullable `submitted_at`, `filled_at` |
 | `positions.parquet` | `trading_date`, `symbol`, `direction`, `quantity`, `avg_price`, `margin` for positions after daily settlement |
@@ -125,11 +125,11 @@ the rejection or cancellation reason. A decision order has an ID of the form
 `decision_id` is `<date>#<index>`, the opportunity index. For a weight target it is
 `<date>#<target-index>`, the order of that target among the day's weight targets, which differs
 from the opportunity index when a universe gap is skipped.
-Engine forced closes at the end of the window have IDs starting with `backtest-finalize-`, `kind`
-`finalization` and no decision. A position still open on the last replayed day is closed on the bar
-at that day's settlement time: a symbol with no bar at that time fails the run (`missing final
-bar`), as does a forced close that does not fill, and nothing is published. Any other order has
-`kind` `other` and no decision.
+At window end, unresolved orders cancel and valued open positions remain open under every fill
+policy. The summary's `window_end_open_positions` warning identifies each retained position without
+adding an order, fill or fee; empty positions publish no such warning. A symbol without its required
+terminal mark or visible bar fails the run (`missing final bar` or `invisible final bar`) and no
+complete warning-only result is published. Any other order has `kind` `other` and no decision.
 
 `decisions.parquet` holds the records a strategy appends to its `decisions` attribute while it
 prepares replay days. A strategy that records decisions must record exactly one per opportunity of
@@ -147,7 +147,7 @@ an order to its decision by `decision_id`, and a decision to its allocation by `
 
 Orders travel through a trading gateway ([protocol](../../../contracts/trading-gateway-protocol.md))
 and an order owner ([protocol](../../../contracts/order-owner-protocol.md)).
-The batch setting `trading_gateway.klass` names the gateway plugin (`NaiveBarGateway` when unset), `order_owner` names the
+The batch setting `trading_gateway.klass` names the gateway plugin (`NaiveBarGateway` when unset), `trading_gateway.params.fill_timing` is its required session fill policy (`same_close`, `next_open` or `next_close`), `order_owner` names the
 registered order owner (`mini-reference` when unset), `execution` names the execution algorithm
 (`immediate` when unset), and `required_execution_features` lists execution features required by
 the run (empty when unset). `execution_params` is an optional mapping passed to the selected

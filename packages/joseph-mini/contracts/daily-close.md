@@ -49,8 +49,8 @@ Check expiry, suspension, price limits and participation against that session's 
 At session end cancel any unfilled balance and release reservations, including on partial
 fills, suspension or a missing bar with no callback. Existing data admission checks still
 apply. Size the next valid target from actual holdings. At window end cancel outstanding
-orders and report remaining positions. Never substitute a signal close, an open or an
-invented liquidation bar.
+orders, value and retain remaining positions, and publish their standard summary warning. Never
+create a finalization order, substitute a signal close or open, or invent a liquidation bar.
 
 ## Synthetic acceptance examples
 
@@ -65,7 +65,7 @@ execution: immediate
 order_owner: mini-reference
 trading_gateway:
   klass: NaiveBarGateway
-  params: {participation: 1.0, commission_bp: 0, slippage_bp: 0}
+  params: {fill_timing: same_close, participation: 1.0, commission_bp: 0, slippage_bp: 0}
 accounts:
   - {id: simulation, initial_capital: 1000}
 universe:
@@ -84,7 +84,7 @@ execution: immediate
 order_owner: mini-reference
 trading_gateway:
   klass: NaiveBarGateway
-  params: {participation: 1.0, commission_bp: 0, slippage_bp: 0}
+  params: {fill_timing: next_close, bar_class: daily, participation: 1.0, commission_bp: 0, slippage_bp: 0}
 accounts:
   - {id: simulation, initial_capital: 3000000}
 strategies:
