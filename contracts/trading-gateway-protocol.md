@@ -140,6 +140,20 @@ A bar carries `symbol`, `timestamp` (its close, the moment it becomes knowable),
 `open`, `high`, `low`, `close`, `volume`, `limit_up` and `limit_down`. A fill report carries the
 bar's trading day back.
 
+## Estimation snapshots
+
+A plugin may implement `snapshot_estimates(symbols=..., trading_day=..., at=...)`. The session
+forwards that request and returns a read-only estimation snapshot scoped to one decision and its
+symbols. A plugin without the optional operation fails explicitly when a snapshot is requested.
+
+The snapshot freezes the required price, commission, rounding, cost values and Decimal context.
+It retains no owner, mutable day context, session or plugin and performs no order or accounting
+side effects. Price and
+continuous-quantity fee calculations are deterministic, including previously unseen parameters.
+A new decision uses a new snapshot without changing an earlier one. Bar snapshots use the same
+slippage, fee and rounding calculations as live bar estimates; requests outside the declared scope
+fail instead of reading a live cost source.
+
 ## Discovery
 
 - Entry-point group: `joseph_trading_gw.gateways`. The entry-point name is the gateway id; the
