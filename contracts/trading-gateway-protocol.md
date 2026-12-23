@@ -50,13 +50,16 @@ class GatewayPlugin(Protocol):                       # what a plugin implements
 ## The command
 
 `OrderCommand` is a DTO of `joseph-api` (see the [data model](data-model.md)): `order_id`,
-`symbol`, `side`, `offset`, `type`, `quantity`, `price`, `timing`, `as_of`, `after`.
+`symbol`, `side`, `offset`, `type`, `quantity`, `price`, `as_of`, `after`. It carries no fill policy.
 
 | Field | Rule |
 | --- | --- |
-| `timing` | `same_close` or `next_open`: when the gateway places the order. A command carries no time, trigger or attempt. |
 | `as_of` | the information clock of the decision: the latest moment the submitter had seen |
 | `after` | orders that must fill before this one is placed; they reach the session first |
+
+Each bar session explicitly configures one `fill_timing`: `same_close`, `next_open` or `next_close`.
+Missing or unsupported values fail before matching. Different policies require different sessions;
+the decision layer owns look-ahead metadata independently of this setting.
 
 The owner submits an order once and never reschedules it or hands it over again. It builds the
 command from its own order; intent fields stay on the owner's side.
@@ -69,7 +72,7 @@ command from its own order; intent fields stay on the owner's side.
 | Kind | Meaning | Venue clock from `NaiveBarGateway` |
 | --- | --- | --- |
 | `received` | the gateway took the command | the command's `as_of` |
-| `placed` | the order was placed | `as_of` for `same_close`; the fill bar's close for `next_open` |
+| `placed` | the order was placed | `as_of` for `same_close`; the eligible fill bar's close for `next_open` and `next_close` |
 | `fill` | a fill; price, quantity and trading day required, the numbers positive | the fill bar's close |
 | `reject` | the gateway refused the command | `as_of` |
 | `cancel` | a cancellation, by the owner's request or by the gateway | the latest bar seen |
@@ -89,12 +92,15 @@ responsibilities: the owner applies a report once and refuses a fill beyond the 
 
 ## Placement
 
-- `same_close`: filled at the decision bar's close. A diagnostic: the result is labelled
-  look-ahead-sensitive.
+- `same_close`: filled at the decision bar's close. This fill setting alone does not set
+  look-ahead metadata.
 - `next_open`: held by the bar gateway and placed at the open of the next eligible bar for the
   order's contract: the next bar inside the session, or the first bar of the next trading day
   across a session boundary. It fills on the admission of its decision; nothing is admitted again.
-- Window end: an order still unfilled is cancelled with the reason "window end".
+- `next_close`: held and filled from the following trading session's admitted daily close row.
+- Window end: an order still unfilled is cancelled with the reason "window end". Valued open
+  positions remain open and publish a structured warning, without a closing order, extra fill,
+  fee or terminal session. Missing valuation inputs still fail the run.
 - A cut after a decision leaves the command unchanged; only the placement and the fill may differ.
 
 ## Reading the reports
@@ -106,8 +112,8 @@ cancellations of the window end. The owner's discipline:
 1. Push the bars of one moment together, then read the reports, before anything else happens at
    that moment. Never two bars of one symbol between two reads.
 2. Decide, admit and submit, then read the reports again.
-3. At the window end, submit the closing orders with `same_close`, close the feed and read once
-   more. No order is left open.
+3. At the window end, close the feed and read once more. Unresolved orders cancel; valued open
+   positions remain and are reported through the result warning, with no finalization order.
 
 A fill reported before an order's cancellation report is applied; one reported after it is
 reconciled, never applied. The published reason is the owner's when it requested the
@@ -133,6 +139,15 @@ venue plugin implements the same protocol. The feed is an object the owner imple
 A bar carries `symbol`, `timestamp` (its close, the moment it becomes knowable), `trading_date`,
 `open`, `high`, `low`, `close`, `volume`, `limit_up` and `limit_down`. A fill report carries the
 bar's trading day back.
+
+## Estimation snapshots
+
+A plugin may implement `snapshot_estimates(symbols=..., trading_day=..., at=...)`. The session
+returns a read-only snapshot scoped to one decision and its symbols, and rejects unsupported plugins.
+The snapshot freezes price, commission, rounding, cost values and Decimal context, retains no owner,
+mutable day context, session or plugin, and has no order or accounting side effects. Price and
+continuous-fee calculations are deterministic for unseen parameters and match live bar estimates.
+A new decision refreshes the snapshot; out-of-scope requests never read a live cost source.
 
 ## Discovery
 
@@ -169,12 +184,13 @@ The bar gateway described below does not support this capability.
 
 ## What `gw-bar` 0.1.2 does
 
-- Price: the decision bar's close, or the next bar's open. Optional slippage, on binary floats.
+- Price: the configured policy's close or open. Optional slippage, on binary floats.
   Optional participation: at most `floor(volume × participation)` of a bar, shared by the orders
   filling at it. A buy at or above the bar's upper price limit, or a sell at or below its lower
   limit, does not fill.
-- A `same_close` command whose symbol has no bar at `as_of` is rejected with "no bar at as_of";
-  a `next_open` command is held and waits for its bar. An order that cannot fill at its bar is
+- A `same_close` session rejects an order whose symbol has no bar at `as_of` with "no bar at as_of".
+  A `next_close` session also rejects without its required decision bar; otherwise it holds for the
+  following session close. A `next_open` session holds for its next eligible bar. An order that cannot fill at its bar is
   cancelled with "no fill at the bar"; a partial fill is followed by a cancellation of the rest
   with "participation".
 - A limit order fills only at or inside its limit on the slipped price. A limit order without a
