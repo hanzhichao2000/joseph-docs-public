@@ -16,6 +16,39 @@ strict-local mode. joseph-dal implements the host side; `dal-cnequity` is the fi
   (for example, `cnequity`, `akshare`, `vnpy`); the object implements `DataProvider`.
 - The host never imports a provider module by name and contains no provider literal (guard test).
 
+## Development and migration
+
+This is a target/proposed development and migration contract, not a claim of current implementation
+or acceptance.
+
+Target row providers use the standard installed entry. Before adding a capability, review existing
+projections for reuse against the [DAL capability registry](https://github.com/hanzhichao2000/joseph-dal/blob/main/src/joseph_dal/schemas.py).
+The registry is the public identity source and defines canonical IDs, fields, time and minute
+semantics. The maintainer-owned migration table is not published here. During cutover, contributors
+who need baseline-to-canonical mapping must stop and obtain the authoritative mapping from the DAL
+maintainer; do not infer or reconstruct it.
+Providers acquire source data, convert it to canonical fields and units, and supply source identity
+and availability-time evidence. DAL owns admission, cache completion, publication and revision reads
+through the common contract. Explicitly scoped module discovery and migration-period legacy full
+providers remain governed by their existing contracts.
+
+The host selects behavior from generic declarations, not provider or capability names: neither may
+select a special batch, research, asset or execution route. Data demands and schema validation may
+name capabilities. A rename updates the registry, declarations, callers, configuration and tests
+together; do not dual-register an old ID. Retired IDs must not be registered or published for new
+writes; reject them with the canonical replacement before acquisition or publication. Old cache
+entries may miss. Historical pins retain their original capability, schema, source and digest and
+use an explicit verified read-only path, without rewriting or republishing receipts or payloads.
+
+Verification covers discovery, schema, boundary, cache and historical reads. For a positive example,
+install a provider through the standard entry with persistent caching and historical pins enabled:
+a cold read fetches only missing cells, a warm read makes zero source calls, an expanded window
+fetches only the added gap, and a pinned read does not rewrite or republish history. The existing
+`cache=False` contract still applies when caching is disabled. Negative examples are retired-ID
+registration or publication and host branches selected by provider or capability name. Later
+evidence must identify the actual automated check or documented manual review for each applicable
+example; do not assume an existing guard covers it or require a new scanner.
+
 ## `DataProvider` (protocol)
 
 | Member | Type | Meaning |
