@@ -67,6 +67,20 @@ deadline cancellation triggers `delta` at most once for the released remainder; 
 confirmation reduce it. Any unreplaced or risk-refused remainder is abandoned once and never
 reused. A pending wakeup keeps a logical order active even with no physical orders in flight.
 
+On the batch timer path, an owner declaring `stepping` and `deadline-cancel` uses these fields as
+timers. A working child cancels at its `deadline`, and `next_wakeup` replans with
+`trigger="wakeup"`. A deadline not after admission, a wake-up not after the current time, or
+gap-fill is refused with that reason. The bundled `mini-reference` owner declares only `bar` and
+refuses both; the bar path is unchanged. The host schedules every pending time, so the owner steps
+once then even without market data. At one instant, bars known by then are applied first, then that
+instant's strategy targets are admitted. The owner then steps and handles window end, then risk,
+then due deadlines, then wake-ups. The owner marks only bars visible by then. A child placed at a
+wake-up never fills at a bar that opened before it. A carried deadline cancels at its time before
+the next day's bars. A carried wake-up runs at the next day's first stamp, after that stamp's bars
+and targets. The `actions` table gains `cancel` rows with reason `deadline` and `wakeup` rows.
+Pending times are part of the owner checkpoint, so a restore re-queues them without repeating a
+cancel.
+
 ## Run clock and event queue
 
 In backtest one host-owned `RunClockQueue` advances the run clock from the scheduled event
@@ -82,9 +96,10 @@ only through owner calls.
 
 A queue created with `watermarked=True` lets the source declare when a clock is complete. It
 takes an event only at or before the watermark set by `advance_watermark`, or after `close_input`
-signals the end of input. The watermark never moves backwards. Pushing an event at or before it,
-or after the input closes, raises `RunClockError`. Without a watermark the queue treats its
-current contents as the whole input. An exception from an event or owner step stops the queue.
+signals the end of input. The watermark never moves backwards, and pushing an event at or before
+it raises `RunClockError`. After the input closes the queue accepts only a `timer` event strictly
+later than the run clock, never a market event. Without a watermark the queue treats its current
+contents as the whole input. An exception from an event or owner step stops the queue.
 That event is already consumed, so every later operation raises instead of finishing the clock.
 
 The `run_schedule` vector operation queues `schedule` entries (`category`, `clock`,
@@ -99,45 +114,8 @@ With `fill_at: open` the fill price equals the bar `open`.
 
 ## Timer subscriptions
 
-Timers are an opt-in host path; existing bar callbacks do not use them. A strategy declares
-`TimerSubscription` values with unique `subscription_id`s and holds no clock. A `once` timer fires
-at a timezone-aware `at`. A `periodic` timer fires every `every` on a grid from the first window
-open of each session. A `session_relative` timer fires at `offset` from the trading day's open or
-close. Window edges, including those next to a break, follow `include_open` and `include_close`.
-By default periodic timers exclude every window open, other kinds include it, and all kinds
-include every window close. Boundaries inside a break are skipped unless `fire_in_breaks`, and
-those after `expires_at` are cancelled.
-
-The host derives boundaries from the admitted trading calendar and a `TradingSessions` template
-of exchange-local windows. Gaps between windows of one session, such as lunch, are breaks. A
-previous-evening night session belongs to the next trading day. It is held only when every day
-since the previous trading day is a weekend, so it is not held across a holiday. Non-trading
-days and unheld night sessions are recorded as skips with a reason. The calendar is not checked
-point-in-time; each record keeps the row's `known_at` as provenance only.
-
-An invocation is identified by `(subscription_id, boundary)`, and one boundary is planned once.
-Timers enter the run clock queue as `timer` events with their declaration index as
-`source_sequence`. A bar enters as `bar-known-at` at its `known_at`, or at its period end when
-absent. Ingest time never decides visibility, and a bar known before its period end is refused.
-The batch input is complete, so every clock's bucket closes before its timers run.
-
-An `InputRequirement` names one symbol and interval. After the bucket closes, the bar for the
-latest period end at or before the boundary must be visible; no other symbol or interval
-substitutes. A missing bar fails the run by default. With `on_missing_input="skip"` the boundary
-is skipped with the reason. The decision sees only bars visible at the boundary. It returns
-targets and optional subscriptions to cancel, whose later boundaries are recorded as cancelled.
-A decision that raises fails the run. Invalid targets or a cancel naming an unknown subscription
-are recorded as failed before anything is recorded as fired. Restarting then fails again and
-submits nothing.
-
-Targets decided at one clock are submitted together at that owner step; two subscriptions targeting
-one symbol at one clock fail the run. A persistable ledger keyed by invocation records times,
-targets, and any skip, cancel, or failure reason. A restart from it never decides a boundary twice
-and submits targets at most once. Batch bars reach replay when visible; one fire's targets become
-next-open orders admitted together at the fire time against only those bars. Orders reach the
-gateway after every earlier-opened bar, so each fills at the first open at or after the fire time,
-even a late bar's. Without such a bar that day, the target is recorded as `not_placed`. A contract
-with no visible bar by then follows `on_missing_input`: fail by default, or skip.
+Strategy timer subscriptions, their ledger, and their batch use are specified under
+[timer subscriptions](../packages/joseph-mini/README.md#timer-subscriptions) in the Mini package.
 
 ## Batch account binding
 

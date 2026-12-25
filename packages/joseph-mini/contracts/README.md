@@ -3,7 +3,8 @@
 Short, field-level, at most 200 lines each.
 
 - [Order owner protocol](../../../contracts/order-owner-protocol.md): `joseph_mini.oms` owner
-  protocol, six quantities, discovery (`joseph_oms.owners`), import guards and admission vectors
+  protocol, six quantities, run clock, owner timers, discovery (`joseph_oms.owners`), import
+  guards and admission vectors; strategy timers are in the [package notes](../README.md#timer-subscriptions)
 - [Batch invocation and result format](batch-results.md)
 - [Batch configuration and weight strategies](weight-strategies.md)
 - [Daily close for ETFs and futures (proposed)](daily-close.md)
