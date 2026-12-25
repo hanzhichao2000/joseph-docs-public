@@ -123,7 +123,7 @@ A weight strategy declares `target_kind = "weights"`, a nonempty tuple of `produ
 usual data demands and `session_admission`, a nonempty `clock` naming a capability in its own
 demands, and a nonnegative integer `lookback_sessions` (default zero, excluding booleans). It
 implements `decide(as_of, data)`, accepting both arguments positionally and returning ordered
-`(product, weight)` pairs. Mini invokes it at the admitted clock events. Strategies that only
+`(product, weight)` pairs. Mini invokes it at the admitted clock events, or with [timers](../README.md#timer-strategies) only at fired boundaries. Strategies that only
 implement weight `prepare()` must migrate to `clock` and `decide`. The framework
 also declares `contract-day` demands for each product over warm-up and replay sessions and
 `contract-bars-5m` demands over replay sessions; calendar planning declares `trading_calendar`.

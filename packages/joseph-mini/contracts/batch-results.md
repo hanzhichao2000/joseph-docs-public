@@ -71,7 +71,7 @@ empty series or nonpositive starting or daily total equity. Sharpe is null at ze
 `run.json` records the effective configuration as a safe projection, `date_source`, the Python and
 package versions of the run, and one entry per strategy: `instance_id`, `klass`, its self-described
 `identity` when the strategy provides `describe()` (empty otherwise), the derived `sessions` and
-`warmup_dates`, the `planning` provenance, `universe`, and `input_bounds`. The configuration
+`warmup_dates`, the `planning` provenance, `universe`, `input_bounds`, and `timers` when the config declares [timers](../README.md#timer-strategies). The configuration
 projection retains each strategy’s `accounts` list; its strategy result records the single
 `account` ID. For a weight strategy,
 `input_bounds` is `{"bounded": true, "clock": <capability>, "lookback_sessions": <count>}`;
@@ -182,10 +182,10 @@ gateway's placement clock propagated by the owner and is null for an unplaced or
 `NaiveBarGateway` with `participation` in (0, 1]. An order decided on a trading day's last bar is held by the gateway and filled at the next trading day's first bar on its
 decision-time admission. In current futures runs the strategy declares its `decision_timing`: `same_close` is
 look-ahead-sensitive, a weight strategy may declare `next_open` instead, and a direct-quantity
-strategy accepts `same_close` only. A cancelled order's reason is the owner's when it requested the
+strategy accepts `same_close` only, unless it uses timers, which require `next_open`. A cancelled order's reason is the owner's when it requested the
 cancellation, and otherwise the gateway's: `window end`, `no fill at the bar`, `participation` or
 `dependency unfilled`. `actions.parquet` holds one row for each waiting opening order cancelled by a risk re-check,
-including its required and available margin and the cancellation reason.
+including its required and available margin and the cancellation reason. On the timer path it also holds `cancel` rows with reason `deadline` and `wakeup` rows from the owner.
 
 ## Compatibility and failure
 
