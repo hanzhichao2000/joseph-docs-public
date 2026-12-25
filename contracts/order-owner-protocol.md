@@ -101,13 +101,12 @@ With `fill_at: open` the fill price equals the bar `open`.
 
 Timers are an opt-in host path; existing bar callbacks do not use them. A strategy declares
 `TimerSubscription` values with unique `subscription_id`s and holds no clock. A `once` timer fires
-at a timezone-aware `at`. A `periodic` timer fires every `every` from each session open. A
-`session_relative` timer fires at `offset` from the trading day's open or close. Window edges,
-including those next to a break, follow `include_open` and `include_close`. By default periodic
-timers exclude every window open, other kinds include it, and all kinds include every window
-close. With 09:30–11:30 and 13:00–15:00 windows, a 30-minute periodic timer skips 09:30 and
-13:00 and fires at 11:30 and 15:00. Boundaries inside a break are skipped unless
-`fire_in_breaks`, and those after `expires_at` are cancelled.
+at a timezone-aware `at`. A `periodic` timer fires every `every` on a grid from the first window
+open of each session. A `session_relative` timer fires at `offset` from the trading day's open or
+close. Window edges, including those next to a break, follow `include_open` and `include_close`.
+By default periodic timers exclude every window open, other kinds include it, and all kinds
+include every window close. Boundaries inside a break are skipped unless `fire_in_breaks`, and
+those after `expires_at` are cancelled.
 
 The host derives boundaries from the admitted trading calendar and a `TradingSessions` template
 of exchange-local windows. Gaps between windows of one session, such as lunch, are breaks. A
@@ -127,15 +126,18 @@ latest period end at or before the boundary must be visible; no other symbol or 
 substitutes. A missing bar fails the run by default. With `on_missing_input="skip"` the boundary
 is skipped with the reason. The decision sees only bars visible at the boundary. It returns
 targets and optional subscriptions to cancel, whose later boundaries are recorded as cancelled.
-A failing decision fails the run. A decision that cancels an unknown subscription fails the run
-and is recorded as failed; restarting from the ledger fails again and submits nothing.
+A decision that raises fails the run. Invalid targets or a cancel naming an unknown subscription
+are recorded as failed before anything is recorded as fired. Restarting then fails again and
+submits nothing.
 
-All targets decided at one clock are submitted together at that owner step. Two subscriptions
+Targets decided at one clock are submitted together at that owner step; two subscriptions
 targeting one symbol at one clock fail the run. A persistable ledger keyed by invocation records
-scheduled, fired, event and visible times, targets, and any skip, cancel, or failure reason. On
-restart from the ledger, no boundary is decided twice and targets are submitted at most once.
-Recorded but unsubmitted fired targets are submitted at their boundary, and a recorded failure
-fails again without submitting.
+times, targets, and any skip, cancel, or failure reason. A restart from it never decides a
+boundary twice and submits targets at most once. In a batch run each target becomes a next-open
+order submitted at the fire time and anchored on the contract's latest bar visible by then. It
+fills at the open of the first bar opening at or after the fire time, never an earlier open.
+Without such a bar that day, the target is recorded as `not_placed`. A contract with no visible
+anchor bar follows `on_missing_input`: the run fails by default, or the target is skipped.
 
 ## Batch account binding
 
