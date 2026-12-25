@@ -59,11 +59,11 @@ returns targets, subscriptions to `cancel`, whose later boundaries are recorded 
 new subscriptions to `schedule`.
 
 A subscription requested through `schedule` needs an id unused in the run, including cancelled and
-expired ids, and its requester cannot cancel it. Only boundaries strictly after the request fire,
-so a `once` at or before it is invalid. Requests take sequences after the initial subscriptions, in
-request order, and follow the same rules. A raising decision fails the run. Invalid targets,
-cancels or requests are recorded as failed before anything fires, and a restart fails again and
-submits nothing.
+expired ids, and the decision that requests it cannot also cancel it. Only boundaries strictly
+after the request fire, so a `once` at or before it is invalid. Requests take sequences after the
+initial subscriptions, in request order, and follow the same rules. A raising decision fails the
+run. Invalid targets, cancels or requests are recorded as failed before anything fires, and a
+restart fails again and submits nothing.
 
 Targets decided at one clock are submitted together at that owner step. Two subscriptions whose
 targets or `scope` manage one contract at one clock fail the run. A persistable ledger keyed by
@@ -87,13 +87,14 @@ visible bar by then follows `on_missing_input`: fail by default, or skip.
 A weight strategy opts in with the `future-bar-minute` clock, `decision_timing = "next_open"` and
 the same `trading_sessions`. It is asked only at fired boundaries, over its usual decision view as
 of the fire time, and returns `(symbol, weight)` pairs, a mapping or a `TimerDecision` of weights.
-A product, Universe selector or physical contract resolves through the day's admitted selection,
-fixed at the day's first clock stamp. Required, target and scope symbols are checked against the
-resolved contract, and a target also needs its contract's clock bar ending at the boundary to be
-visible, else `on_missing_input` applies. Every boundary must be a clock-bar period end, so the
-decision fills at the next bar's open; an off-grid boundary fails the run. All weights of one fire
-form one decision. The strategy must not define `decisions`, `decide_composite` or selection
-evidence, and security markets are unsupported.
+A product or Universe selector resolves through the day's admitted selection, the same daily
+snapshot clock decisions use, which is not re-resolved at the fire time; any other symbol is a
+physical contract. Required, target and scope symbols are checked against the resolved contract,
+and a target also needs its contract's clock bar ending at the boundary to be visible, else
+`on_missing_input` applies. Every boundary must be a clock-bar period end, so the decision fills at
+the next bar's open; an off-grid boundary fails the run. All weights of one fire form one decision.
+The strategy must not define `decisions`, `decide_composite` or selection evidence, and security
+markets are unsupported.
 
 A run config can add timers to one strategy instance through `strategies[].timers`. Entries take
 the `TimerSubscription` fields with `id`, ISO 8601 durations such as `PT30M` and aware instants.

@@ -72,14 +72,14 @@ timers. A working child cancels at its `deadline`, and `next_wakeup` replans wit
 `trigger="wakeup"`. A deadline not after admission, a wake-up not after the current time, or
 gap-fill is refused with that reason. The bundled `mini-reference` owner declares only `bar` and
 refuses both; the bar path is unchanged. The host schedules every pending time, so the owner steps
-once then even without market data. At one instant, order ticks come first, then known bars, then
-strategy timers. Their targets are admitted before the owner wake-up step, which handles window
-end, then risk, then due deadlines, then wake-ups. The owner marks only bars visible by then. A
-child placed at a wake-up never fills at a bar that opened before it. A carried deadline cancels at
-its time before the next day's bars. A carried wake-up runs at the next day's first stamp, after
-that stamp's bars and targets. The `actions` table gains `cancel` rows with reason `deadline` and
-`wakeup` rows. Pending times are part of the owner checkpoint, so a restore re-queues them without
-repeating a cancel.
+once then even without market data. At one instant, bars known by then are applied first, then that
+instant's strategy targets are admitted. The owner then steps and handles window end, then risk,
+then due deadlines, then wake-ups. The owner marks only bars visible by then. A child placed at a
+wake-up never fills at a bar that opened before it. A carried deadline cancels at its time before
+the next day's bars. A carried wake-up runs at the next day's first stamp, after that stamp's bars
+and targets. The `actions` table gains `cancel` rows with reason `deadline` and `wakeup` rows.
+Pending times are part of the owner checkpoint, so a restore re-queues them without repeating a
+cancel.
 
 ## Run clock and event queue
 
