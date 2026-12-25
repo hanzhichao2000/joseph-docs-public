@@ -130,14 +130,14 @@ A decision that raises fails the run. Invalid targets or a cancel naming an unkn
 are recorded as failed before anything is recorded as fired. Restarting then fails again and
 submits nothing.
 
-Targets decided at one clock are submitted together at that owner step; two subscriptions
-targeting one symbol at one clock fail the run. A persistable ledger keyed by invocation records
-times, targets, and any skip, cancel, or failure reason. A restart from it never decides a
-boundary twice and submits targets at most once. In a batch run each target becomes a next-open
-order submitted at the fire time and anchored on the contract's latest bar visible by then. It
-fills at the open of the first bar opening at or after the fire time, never an earlier open.
-Without such a bar that day, the target is recorded as `not_placed`. A contract with no visible
-anchor bar follows `on_missing_input`: the run fails by default, or the target is skipped.
+Targets decided at one clock are submitted together at that owner step; two subscriptions targeting
+one symbol at one clock fail the run. A persistable ledger keyed by invocation records times,
+targets, and any skip, cancel, or failure reason. A restart from it never decides a boundary twice
+and submits targets at most once. Batch bars reach replay when visible; one fire's targets become
+next-open orders admitted together at the fire time against only those bars. Orders reach the
+gateway after every bar opened earlier, so each fills at the first open at or after the fire time,
+even a late bar's. Without such a bar that day, the target is recorded as `not_placed`. A contract
+with no visible bar by then follows `on_missing_input`: fail by default, or skip.
 
 ## Batch account binding
 
