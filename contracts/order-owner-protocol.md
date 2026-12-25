@@ -135,7 +135,7 @@ one symbol at one clock fail the run. A persistable ledger keyed by invocation r
 targets, and any skip, cancel, or failure reason. A restart from it never decides a boundary twice
 and submits targets at most once. Batch bars reach replay when visible; one fire's targets become
 next-open orders admitted together at the fire time against only those bars. Orders reach the
-gateway after every bar opened earlier, so each fills at the first open at or after the fire time,
+gateway after every earlier-opened bar, so each fills at the first open at or after the fire time,
 even a late bar's. Without such a bar that day, the target is recorded as `not_placed`. A contract
 with no visible bar by then follows `on_missing_input`: fail by default, or skip.
 
