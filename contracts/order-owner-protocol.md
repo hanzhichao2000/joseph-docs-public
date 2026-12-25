@@ -80,11 +80,59 @@ event carries that event's clock and belongs to an order placed at an earlier cl
 order never fills against a consumed event. Algorithms hold no clock or timer and observe time
 only through owner calls.
 
+A queue created with `watermarked=True` lets the source declare when a clock is complete. It
+takes an event only at or before the watermark set by `advance_watermark`, or after `close_input`
+signals the end of input. The watermark never moves backwards. Pushing an event at or before it,
+or after the input closes, raises `RunClockError`. Without a watermark the queue treats its
+current contents as the whole input. An exception from an event or owner step stops the queue.
+That event is already consumed, so every later operation raises instead of finishing the clock.
+
 The `run_schedule` vector operation queues `schedule` entries (`category`, `clock`,
 `source_sequence`, `id`, optional `marks`; market events may carry `reports`, timers may carry
 `submit_logical` or `submit_physical`) and drains them up to an optional inclusive
 `period_end`, whose step has `window_end`. Records are `schedule_trace`, `owner_calls`,
 `submitted_commands`, `reports`, and `fills`; `VectorResult.records` exposes them.
+Only a `bar-known-at` entry may carry `bar` (`symbol`, `open_time`, `open`, `close`, optional
+`fill_at`). A report it delivers for that symbol must fill an order placed no later than
+`open_time`. A signal at a bar's close therefore fills at the next bar's open at the earliest.
+With `fill_at: open` the fill price equals the bar `open`.
+
+## Timer subscriptions
+
+Timers are an opt-in host path; existing bar callbacks do not use them. A strategy declares
+`TimerSubscription` values with unique `subscription_id`s and holds no clock. A `once` timer fires
+at a timezone-aware `at`. A `periodic` timer fires every `every` from each session open. A
+`session_relative` timer fires at `offset` from the trading day's open or close. Periodic timers
+exclude the session open by default, other kinds include it, and all include the close.
+Boundaries inside a break are skipped unless `fire_in_breaks`, and those after `expires_at` are
+cancelled.
+
+The host derives boundaries from the admitted trading calendar and a `TradingSessions` template
+of exchange-local windows. Gaps between windows of one session, such as lunch, are breaks. A
+previous-evening night session belongs to the next trading day. It is held only when every day
+since the previous trading day is a weekend, so it is not held across a holiday. Non-trading
+days and unheld night sessions are recorded as skips with a reason. The calendar is not checked
+point-in-time; each record keeps the row's `known_at` as provenance only.
+
+An invocation is identified by `(subscription_id, boundary)`, and one boundary is planned once.
+Timers enter the run clock queue as `timer` events with their declaration index as
+`source_sequence`. A bar enters as `bar-known-at` at its `known_at`, or at its period end when
+absent. Ingest time never decides visibility, and a bar known before its period end is refused.
+The batch input is complete, so every clock's bucket closes before its timers run.
+
+An `InputRequirement` names one symbol and interval. After the bucket closes, the bar for the
+latest period end at or before the boundary must be visible; no other symbol or interval
+substitutes. A missing bar fails the run by default. With `on_missing_input="skip"` the boundary
+is skipped with the reason. The decision sees only bars visible at the boundary. It returns
+targets and optional subscriptions to cancel, whose later boundaries are recorded as cancelled.
+Cancelling an unknown subscription or a failing decision fails the run.
+
+All targets decided at one clock are submitted together at that owner step. Two subscriptions
+targeting one symbol at one clock fail the run. A persistable ledger keyed by invocation records
+scheduled, fired, event and visible times, targets, and any skip, cancel, or failure reason. On
+restart from the ledger, no boundary is decided twice and targets are submitted at most once.
+Recorded but unsubmitted targets are submitted at their boundary, and a recorded failure fails
+again.
 
 ## Batch account binding
 
