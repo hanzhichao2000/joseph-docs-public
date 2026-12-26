@@ -57,6 +57,7 @@ Look up unfamiliar terms in the [glossary](contracts/glossary.md#logicalorder).
 | Package roles and dependency rules | [Package map](contracts/repo-map.md) · [Dependency direction](contracts/dependency-direction.md) |
 | Data models and source integration | [Data model](contracts/data-model.md) · [Provider protocol](contracts/provider-protocol.md) |
 | Strategy configuration, data admission, execution trace, and notebook delivery | [Regular strategy workspace](contracts/regular-strategy-workspace.md) (Pilot exploration is outside this contract) |
+| Pilot teaching examples | [Pilot teaching examples](contracts/pilot-teaching-examples.md) |
 | Package documentation | [API](packages/joseph-api/README.md) · [DAL](packages/joseph-dal/README.md) · [Alpha](packages/joseph-alpha/README.md) · [Mini](packages/joseph-mini/README.md) · [Pilot](packages/joseph-pilot/README.md) · [Trading gateway](packages/joseph-trading-gw/README.md) |
 | Shared agent rules and contribution requirements | [Shared rules](rules/shared-public.md) · [Contributing](contributing/README.md) |
 

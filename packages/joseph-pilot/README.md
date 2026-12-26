@@ -9,3 +9,5 @@ Public package. Private material lives in the private docs repository under the 
 - `architecture/`: public architecture notes and designs
 - `adr/`: public ADRs (global numbering, `Scope: joseph-pilot`)
 - `contracts/`: public contracts owned by this package (≤200 lines each)
+- [Pilot teaching examples contract](../../contracts/pilot-teaching-examples.md): target data entry
+  and notebook presentation for Pilot examples
