@@ -12,6 +12,9 @@ joseph-copilot doctor
 joseph-copilot evaluate --demo --output ./demo-results
 ```
 
+To reproduce a verified dependency combination, pin a release tag, for example
+`git+https://github.com/hanzhichao2000/joseph-copilot.git@v0.1.1`.
+
 Open `./demo-results/report.html` (synthetic data), then evaluate your own
 forecasts with `joseph-copilot evaluate predictions.csv --labels outcomes.csv`.
 
